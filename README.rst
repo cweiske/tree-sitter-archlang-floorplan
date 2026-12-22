@@ -54,11 +54,13 @@ indentation, imenu and defun navigation.
 Install the grammar once with
 ``M-x treesit-install-language-grammar RET archlang RET``.
 
-With ``flymake-mode`` enabled, the buffer is checked with
-``archlang validate``, which needs the ArchLang command line program
+With ``flycheck-mode`` (flycheck 32 or later) or ``flymake-mode``
+enabled, the buffer is checked with ``archlang validate``,
+which needs the ArchLang command line program
 (``npm install -g @chanmeng666/archlang``).
-The program name is in ``archlang-ts-mode-executable``,
-extra arguments like ``--strict`` go into
+The program name is in ``flycheck-archlang-executable`` for flycheck
+and in ``archlang-ts-mode-executable`` for flymake.
+Extra arguments like ``--strict`` go into
 ``archlang-ts-mode-validate-arguments``.
 
 

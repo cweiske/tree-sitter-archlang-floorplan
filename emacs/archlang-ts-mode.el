@@ -21,8 +21,8 @@
 ;; - defun navigation (C-M-a, C-M-e) and which-function over
 ;;   components, functions, levels and zones
 ;; - outline-minor-mode folding of levels, zones and components (Emacs 30+)
-;; - a flymake backend that runs "archlang validate" on the buffer;
-;;   enable it with `flymake-mode'
+;; - flymake and flycheck checkers that run "archlang validate" on the
+;;   buffer; enable them with `flymake-mode' or `flycheck-mode'
 ;;
 ;; Install the grammar once with:
 ;;
@@ -259,10 +259,11 @@ next line are indented relative to their statement's first line.")
   "Return non-nil if room NODE has an id."
   (treesit-node-child-by-field-name node "id"))
 
-;;; Flymake
+;;; Flymake and flycheck
 
 (defcustom archlang-ts-mode-executable "archlang"
-  "The ArchLang command line program used by the flymake backend."
+  "The ArchLang command line program used by the flymake backend.
+Flycheck uses `flycheck-archlang-executable' instead."
   :type 'string
   :group 'archlang-ts)
 
@@ -273,8 +274,8 @@ next line are indented relative to their statement's first line.")
   :type '(repeat string)
   :group 'archlang-ts)
 
-(defcustom archlang-ts-mode-flymake-show-fix t
-  "Non-nil means flymake messages include ArchLang's suggested fix."
+(defcustom archlang-ts-mode-show-fix t
+  "Non-nil means flymake and flycheck messages include ArchLang's fix."
   :type 'boolean
   :group 'archlang-ts)
 
@@ -301,29 +302,39 @@ Line and column are 1-based, the span is a [start, end) offset pair."
             (or (flymake-diag-region (current-buffer) line col)
                 (cons beg (min (1+ beg) (point-max))))))))))
 
-(defun archlang-ts-mode--flymake-text (diagnostic)
-  "Return the flymake message for DIAGNOSTIC."
-  (let ((code (alist-get 'code diagnostic))
-        (message (alist-get 'message diagnostic))
+(defun archlang-ts-mode--diagnostic-message (diagnostic)
+  "Return the message of DIAGNOSTIC, without its code."
+  (let ((message (alist-get 'message diagnostic))
         (file (alist-get 'file diagnostic))
         (fix (alist-get 'fix diagnostic)))
-    (concat (if code (format "%s: " code) "")
-            message
+    (concat message
             (if file (format " (in %s)" file) "")
-            (if (and fix archlang-ts-mode-flymake-show-fix)
+            (if (and fix archlang-ts-mode-show-fix)
                 (format "\nfix: %s" fix)
               ""))))
+
+(defun archlang-ts-mode--flymake-text (diagnostic)
+  "Return the flymake message for DIAGNOSTIC."
+  (let ((code (alist-get 'code diagnostic)))
+    (concat (if code (format "%s: " code) "")
+            (archlang-ts-mode--diagnostic-message diagnostic))))
+
+(defun archlang-ts-mode--parse-validate-output (output)
+  "Return the alist parsed from \"archlang validate --json\" OUTPUT.
+Return nil if OUTPUT is no JSON object."
+  (let ((result (condition-case nil
+                    (json-parse-string output
+                                       :object-type 'alist :array-type 'list
+                                       :null-object nil :false-object nil)
+                  (error nil))))
+    (and (consp (car-safe result)) result)))
 
 (defun archlang-ts-mode--flymake-report (source output report-fn)
   "Report the diagnostics of \"archlang validate --json\" OUTPUT.
 OUTPUT is a buffer, SOURCE the buffer that has been checked."
-  (let ((result (condition-case err
-                    (with-current-buffer output
-                      (goto-char (point-min))
-                      (json-parse-buffer :object-type 'alist :array-type 'list
-                                         :null-object nil :false-object nil))
-                  (error err))))
-    (if (not (consp (car-safe result)))
+  (let ((result (archlang-ts-mode--parse-validate-output
+                 (with-current-buffer output (buffer-string)))))
+    (if (not result)
         (funcall report-fn :panic
                  :explanation
                  (format "archlang validate printed no JSON: %s"
@@ -388,6 +399,58 @@ relative to the directory of the file."
       (process-send-region archlang-ts-mode--flymake-process
                            (point-min) (point-max))
       (process-send-eof archlang-ts-mode--flymake-process))))
+
+;; Flycheck
+
+(declare-function flycheck-define-command-checker "ext:flycheck")
+(declare-function flycheck-error-new-at "ext:flycheck")
+(defvar flycheck-checkers)
+
+(defun archlang-ts-mode--flycheck-parse (output checker buffer)
+  "Return flycheck errors from \"archlang validate --json\" OUTPUT.
+CHECKER is the checker and BUFFER the buffer that has been checked."
+  (let ((result (archlang-ts-mode--parse-validate-output output)))
+    (with-current-buffer buffer
+      (save-restriction
+        (widen)
+        (mapcar
+         (lambda (diagnostic)
+           (let* ((imported (alist-get 'file diagnostic))
+                  (region (and (not imported)
+                               (alist-get 'line diagnostic)
+                               (archlang-ts-mode--flymake-region diagnostic)))
+                  (beg (car region))
+                  (end (cdr region)))
+             (flycheck-error-new-at
+              (if beg (line-number-at-pos beg) 1)
+              (and beg (save-excursion (goto-char beg) (1+ (current-column))))
+              (if (equal (alist-get 'severity diagnostic) "error") 'error 'warning)
+              (archlang-ts-mode--diagnostic-message diagnostic)
+              :id (alist-get 'code diagnostic)
+              :checker checker
+              :buffer buffer
+              :filename (buffer-file-name buffer)
+              :end-line (and end (line-number-at-pos end))
+              :end-column (and end (save-excursion
+                                     (goto-char end)
+                                     (1+ (current-column)))))))
+         (alist-get 'diagnostics result))))))
+
+(with-eval-after-load 'flycheck
+  (flycheck-define-command-checker 'archlang
+    "An ArchLang checker using \"archlang validate\".
+
+The buffer contents are piped to the program, so unsaved changes are
+checked too.  Extra arguments are taken from
+`archlang-ts-mode-validate-arguments'.
+
+See URL `https://github.com/ChanMeng666/archlang'."
+    :command '("archlang" "validate" "-" "--json" "--quiet"
+               (eval archlang-ts-mode-validate-arguments))
+    :standard-input t
+    :error-parser #'archlang-ts-mode--flycheck-parse
+    :modes '(archlang-ts-mode))
+  (add-to-list 'flycheck-checkers 'archlang))
 
 ;;; Mode
 
