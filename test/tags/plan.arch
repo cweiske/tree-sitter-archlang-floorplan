@@ -1,0 +1,21 @@
+plan "Tags" {
+  component unit(x, y) {
+#           ^ definition.function
+    room at (x, y) size 1x1
+  }
+  let area(w, h) = w * h
+#     ^ definition.function
+  room id=living at (0,0) size 4000x3000
+#         ^ definition.room
+  door id=front on living.bottom at center width 900
+#         ^ definition.element
+  zone west { }
+#      ^ definition.zone
+  place unit(0, 0) as first at (0,0)
+#       ^ reference.call
+#                     ^ definition.instance
+  unit(1, 1)
+# ^ reference.call
+  let a = area(1, 2)
+#         ^ reference.call
+}
