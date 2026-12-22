@@ -47,6 +47,39 @@ The examples in ``examples/`` are taken from the ArchLang repository,
 ``Copyright (c) 2026 Chan Meng``, released under the MIT license.
 
 
+Emacs
+-----
+``emacs/archlang-ts-mode.el`` is a major mode with syntax highlighting,
+indentation, imenu and defun navigation.
+Install the grammar once with
+``M-x treesit-install-language-grammar RET archlang RET``.
+
+With ``flymake-mode`` enabled, the buffer is checked with
+``archlang validate``, which needs the ArchLang command line program
+(``npm install -g @chanmeng666/archlang``).
+The program name is in ``archlang-ts-mode-executable``,
+extra arguments like ``--strict`` go into
+``archlang-ts-mode-validate-arguments``.
+
+
+Live preview
+------------
+``tools/archlang-live`` shows a plan in the web browser
+and updates it whenever the file is saved::
+
+    tools/archlang-live --open plan.arch
+    tools/archlang-live --port 8080 plan.arch -- --theme dark
+
+It runs ``archlang watch`` on the plan and serves the drawing on
+http://localhost:8000/.
+A broken plan shows ArchLang's error card until it compiles again,
+and a multi-storey plan shows one drawing per level.
+Options after ``--`` are passed to ``archlang watch``.
+
+``archlang watch`` only watches the plan itself;
+saving an imported file does not update the drawing.
+
+
 Tests
 -----
 Run ``tree-sitter test`` for the corpus tests in ``test/corpus/``,
