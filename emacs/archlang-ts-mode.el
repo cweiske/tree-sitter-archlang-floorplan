@@ -21,6 +21,8 @@
 ;; - defun navigation (C-M-a, C-M-e) and which-function over
 ;;   components, functions, levels and zones
 ;; - outline-minor-mode folding of levels, zones and components (Emacs 30+)
+;; - a flymake backend that runs "archlang validate" on the buffer;
+;;   enable it with `flymake-mode'
 ;;
 ;; Install the grammar once with:
 ;;
@@ -29,6 +31,7 @@
 ;;; Code:
 
 (require 'treesit)
+(require 'flymake)
 (eval-when-compile (require 'rx))
 
 (declare-function treesit-parser-create "treesit.c")
@@ -256,6 +259,136 @@ next line are indented relative to their statement's first line.")
   "Return non-nil if room NODE has an id."
   (treesit-node-child-by-field-name node "id"))
 
+;;; Flymake
+
+(defcustom archlang-ts-mode-executable "archlang"
+  "The ArchLang command line program used by the flymake backend."
+  :type 'string
+  :group 'archlang-ts)
+
+(defcustom archlang-ts-mode-validate-arguments nil
+  "Extra arguments for \"archlang validate\", e.g. (\"--strict\").
+\"--stage rooms\" limits the warnings to an authoring stage, and
+\"--profile residential-basic\" adds an advisory ruleset."
+  :type '(repeat string)
+  :group 'archlang-ts)
+
+(defcustom archlang-ts-mode-flymake-show-fix t
+  "Non-nil means flymake messages include ArchLang's suggested fix."
+  :type 'boolean
+  :group 'archlang-ts)
+
+(defvar-local archlang-ts-mode--flymake-process nil
+  "The running \"archlang validate\" process of the buffer.")
+
+(defun archlang-ts-mode--flymake-region (diagnostic)
+  "Return (BEG . END) of DIAGNOSTIC in the current buffer.
+Line and column are 1-based, the span is a [start, end) offset pair."
+  (let ((line (alist-get 'line diagnostic))
+        (col (alist-get 'col diagnostic))
+        (span (alist-get 'span diagnostic)))
+    (if (not (and line col))
+        (flymake-diag-region (current-buffer) 1)
+      (save-excursion
+        (goto-char (point-min))
+        (forward-line (1- line))
+        (forward-char (min (1- col) (- (line-end-position) (point))))
+        (let* ((beg (point))
+               (len (if span (- (nth 1 span) (nth 0 span)) 0))
+               (end (min (+ beg len) (point-max))))
+          (if (> end beg)
+              (cons beg end)
+            (or (flymake-diag-region (current-buffer) line col)
+                (cons beg (min (1+ beg) (point-max))))))))))
+
+(defun archlang-ts-mode--flymake-text (diagnostic)
+  "Return the flymake message for DIAGNOSTIC."
+  (let ((code (alist-get 'code diagnostic))
+        (message (alist-get 'message diagnostic))
+        (file (alist-get 'file diagnostic))
+        (fix (alist-get 'fix diagnostic)))
+    (concat (if code (format "%s: " code) "")
+            message
+            (if file (format " (in %s)" file) "")
+            (if (and fix archlang-ts-mode-flymake-show-fix)
+                (format "\nfix: %s" fix)
+              ""))))
+
+(defun archlang-ts-mode--flymake-report (source output report-fn)
+  "Report the diagnostics of \"archlang validate --json\" OUTPUT.
+OUTPUT is a buffer, SOURCE the buffer that has been checked."
+  (let ((result (condition-case err
+                    (with-current-buffer output
+                      (goto-char (point-min))
+                      (json-parse-buffer :object-type 'alist :array-type 'list
+                                         :null-object nil :false-object nil))
+                  (error err))))
+    (if (not (consp (car-safe result)))
+        (funcall report-fn :panic
+                 :explanation
+                 (format "archlang validate printed no JSON: %s"
+                         (with-current-buffer output
+                           (string-trim (buffer-string)))))
+      (with-current-buffer source
+        (save-restriction
+          (widen)
+          (funcall
+           report-fn
+           (mapcar
+            (lambda (diagnostic)
+              (let ((region (if (alist-get 'file diagnostic)
+                                ;; the problem is in an imported file
+                                (flymake-diag-region source 1)
+                              (archlang-ts-mode--flymake-region diagnostic))))
+                (flymake-make-diagnostic
+                 source (car region) (cdr region)
+                 (if (equal (alist-get 'severity diagnostic) "error")
+                     :error
+                   :warning)
+                 (archlang-ts-mode--flymake-text diagnostic))))
+            (alist-get 'diagnostics result))))))))
+
+(defun archlang-ts-mode-flymake (report-fn &rest _args)
+  "Flymake backend that checks the buffer with \"archlang validate\".
+REPORT-FN is flymake's callback.  The buffer contents are piped to
+the program, so unsaved changes are checked too; imports are read
+relative to the directory of the file."
+  (unless (executable-find archlang-ts-mode-executable)
+    (error "Cannot find the ArchLang program \"%s\"" archlang-ts-mode-executable))
+  (when (process-live-p archlang-ts-mode--flymake-process)
+    (kill-process archlang-ts-mode--flymake-process))
+  (let* ((source (current-buffer))
+         (default-directory (if buffer-file-name
+                                (file-name-directory buffer-file-name)
+                              default-directory))
+         (output (generate-new-buffer " *archlang-flymake*"))
+         (stderr (generate-new-buffer " *archlang-flymake-stderr*")))
+    (save-restriction
+      (widen)
+      (setq archlang-ts-mode--flymake-process
+            (make-process
+             :name "archlang-flymake"
+             :noquery t
+             :connection-type 'pipe
+             :buffer output
+             :stderr stderr
+             :command `(,archlang-ts-mode-executable
+                        "validate" "-" "--json" "--quiet"
+                        ,@archlang-ts-mode-validate-arguments)
+             :sentinel
+             (lambda (proc _event)
+               (when (memq (process-status proc) '(exit signal))
+                 (unwind-protect
+                     (if (eq proc (buffer-local-value
+                                   'archlang-ts-mode--flymake-process source))
+                         (archlang-ts-mode--flymake-report source output report-fn)
+                       (flymake-log :debug "Canceling obsolete check %s" proc))
+                   (kill-buffer output)
+                   (kill-buffer stderr))))))
+      (process-send-region archlang-ts-mode--flymake-process
+                           (point-min) (point-max))
+      (process-send-eof archlang-ts-mode--flymake-process))))
+
 ;;; Mode
 
 ;;;###autoload
@@ -302,7 +435,9 @@ next line are indented relative to their statement's first line.")
     (setq-local treesit-outline-predicate
                 (rx bos (or "plan" "component" "level" "zone") eos))
 
-    (treesit-major-mode-setup)))
+    (treesit-major-mode-setup))
+
+  (add-hook 'flymake-diagnostic-functions #'archlang-ts-mode-flymake nil t))
 
 ;;;###autoload
 (add-to-list 'auto-mode-alist (cons (rx ".arch" eos) 'archlang-ts-mode))
