@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Live preview of an ArchLang plan in the browser.
+
+Runs "archlang watch" on the plan, which recompiles it to SVG on every
+save, and serves the SVG on a local web page that shows the new drawing
+as soon as it has been written.  A broken plan shows ArchLang's error
+card (--error-svg) until it compiles again.  Multi-storey plans get one
+drawing per level.
+
+Usage: archlang-live [--port 8000] [--bind 127.0.0.1] [--open]
+                     [--archlang archlang] plan.arch [-- watch options]
+
+Options after "--" are passed to "archlang watch", e.g. "-- --theme dark".
+"""
+import argparse
+import html
+import http.server
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import urllib.parse
+import webbrowser
+
+PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ - ArchLang live</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #f4f4f2; color: #222; }
+  header { position: sticky; top: 0; display: flex; gap: 1em; align-items: baseline;
+           padding: .5em 1em; background: #fff; border-bottom: 1px solid #ddd; }
+  header h1 { font-size: 1em; margin: 0; }
+  #status { color: #666; }
+  #status.stale { color: #b00; }
+  main { padding: 1em; display: grid; gap: 1em; }
+  figure { margin: 0; background: #fff; border: 1px solid #ddd; padding: .5em; }
+  figcaption { color: #666; margin-bottom: .5em; }
+  img { display: block; max-width: 100%; height: auto; margin: auto; }
+</style>
+</head>
+<body>
+<header><h1>__TITLE__</h1><span id="status">waiting for the first drawing</span></header>
+<main id="drawings"></main>
+<script>
+const known = new Map();
+const main = document.getElementById("drawings");
+const status = document.getElementById("status");
+
+async function poll() {
+  let files;
+  try {
+    const res = await fetch("state.json", { cache: "no-store" });
+    files = await res.json();
+    status.classList.remove("stale");
+  } catch (e) {
+    status.textContent = "archlang-live is not running";
+    status.classList.add("stale");
+    return;
+  }
+  let changed = false;
+  for (const [name, version] of Object.entries(files)) {
+    let entry = known.get(name);
+    if (!entry) {
+      const figure = document.createElement("figure");
+      const caption = document.createElement("figcaption");
+      caption.textContent = name;
+      const img = document.createElement("img");
+      img.alt = name;
+      figure.append(caption, img);
+      entry = { figure, img, version: null };
+      known.set(name, entry);
+      const names = [...known.keys()].sort();
+      main.insertBefore(figure, known.get(names[names.indexOf(name) + 1])?.figure ?? null);
+    }
+    if (entry.version !== version) {
+      entry.version = version;
+      entry.img.src = "svg/" + encodeURIComponent(name) + "?v=" + encodeURIComponent(version);
+      changed = true;
+    }
+  }
+  for (const [name, entry] of known) {
+    if (!(name in files)) {
+      entry.figure.remove();
+      known.delete(name);
+    }
+  }
+  if (changed) {
+    status.textContent = "updated " + new Date().toLocaleTimeString();
+  }
+}
+
+poll();
+setInterval(poll, 500);
+</script>
+</body>
+</html>
+"""
+
+
+# Files written more than this before the newest one are left over
+# from an earlier compile: plan.svg after the plan got levels,
+# or the error card of a broken plan.
+SAME_COMPILE_NS = 2 * 10**9
+
+
+def drawings(outdir):
+    """Return {file name: version} of the SVG files of the latest compile."""
+    stats = {}
+    for name in os.listdir(outdir):
+        if not name.endswith('.svg'):
+            continue
+        try:
+            stats[name] = os.stat(os.path.join(outdir, name))
+        except FileNotFoundError:
+            continue
+    if not stats:
+        return {}
+    newest = max(st.st_mtime_ns for st in stats.values())
+    return {
+        name: f'{st.st_mtime_ns}-{st.st_size}'
+        for name, st in sorted(stats.items())
+        if st.st_mtime_ns >= newest - SAME_COMPILE_NS
+    }
+
+
+def make_handler(outdir, page):
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            path = urllib.parse.urlparse(self.path).path
+            if path in ('/', '/index.html'):
+                self.send(200, 'text/html; charset=utf-8', page.encode('utf-8'))
+            elif path == '/state.json':
+                body = json.dumps(drawings(outdir)).encode('utf-8')
+                self.send(200, 'application/json', body)
+            elif path.startswith('/svg/'):
+                name = urllib.parse.unquote(path[len('/svg/'):])
+                if '/' in name or not name.endswith('.svg'):
+                    self.send(404, 'text/plain', b'not found')
+                    return
+                try:
+                    with open(os.path.join(outdir, name), 'rb') as f:
+                        body = f.read()
+                except FileNotFoundError:
+                    self.send(404, 'text/plain', b'not found')
+                    return
+                self.send(200, 'image/svg+xml', body)
+            else:
+                self.send(404, 'text/plain', b'not found')
+
+        def send(self, code, content_type, body):
+            self.send_response(code)
+            self.send_header('Content-Type', content_type)
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format, *args):
+            pass
+
+    return Handler
+
+
+def main():
+    argv = sys.argv[1:]
+    watch_args = []
+    if '--' in argv:
+        i = argv.index('--')
+        argv, watch_args = argv[:i], argv[i + 1:]
+
+    ap = argparse.ArgumentParser(
+        description='Live preview of an ArchLang plan in the browser.',
+        epilog='Options after "--" are passed to "archlang watch".')
+    ap.add_argument('plan', help='the .arch file')
+    ap.add_argument('--port', type=int, default=8000, help='HTTP port (default: 8000)')
+    ap.add_argument('--bind', default='127.0.0.1', help='address to listen on (default: 127.0.0.1)')
+    ap.add_argument('--open', action='store_true', help='open the page in the web browser')
+    ap.add_argument('--archlang', default=os.environ.get('ARCHLANG', 'archlang'),
+                    help='ArchLang CLI (default: $ARCHLANG or "archlang")')
+    args = ap.parse_args(argv)
+
+    plan = os.path.abspath(args.plan)
+    if not os.path.isfile(plan):
+        sys.exit(f'archlang-live: {args.plan}: no such file')
+    if shutil.which(args.archlang) is None:
+        sys.exit(f'archlang-live: ArchLang CLI "{args.archlang}" not found, see --archlang')
+
+    stem = os.path.splitext(os.path.basename(plan))[0]
+    outdir = tempfile.mkdtemp(prefix='archlang-live-')
+    page = PAGE.replace('__TITLE__', html.escape(os.path.basename(plan)))
+
+    # The working directory is the plan's, so that imports resolve as
+    # with "archlang watch plan.arch" run next to the plan.
+    watch = subprocess.Popen(
+        [args.archlang, 'watch', plan, '-o', os.path.join(outdir, stem + '.svg'),
+         '--error-svg', *watch_args],
+        cwd=os.path.dirname(plan),
+    )
+
+    try:
+        server = http.server.ThreadingHTTPServer(
+            (args.bind, args.port), make_handler(outdir, page))
+    except OSError as e:
+        watch.terminate()
+        shutil.rmtree(outdir, ignore_errors=True)
+        sys.exit(f'archlang-live: cannot listen on {args.bind}:{args.port}: {e.strerror}')
+    server.daemon_threads = True
+
+    host = 'localhost' if args.bind in ('127.0.0.1', '::1', '0.0.0.0', '::') else args.bind
+    url = f'http://{host}:{args.port}/'
+    print(f'archlang-live: serving {os.path.basename(plan)} on {url}', file=sys.stderr)
+    if args.open:
+        webbrowser.open(url)
+
+    stopping = threading.Event()
+
+    def stop(*_):
+        # shutdown() waits for serve_forever(), which runs in this thread
+        stopping.set()
+        threading.Thread(target=server.shutdown, daemon=True).start()
+
+    signal.signal(signal.SIGTERM, stop)
+
+    # Stop serving when "archlang watch" ends, e.g. on a usage error
+    def wait_for_watch():
+        watch.wait()
+        if not stopping.is_set():
+            print(f'archlang-live: archlang watch exited with code {watch.returncode}',
+                  file=sys.stderr)
+            stop()
+
+    threading.Thread(target=wait_for_watch, daemon=True).start()
+
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        stopping.set()
+        server.server_close()
+        if watch.poll() is None:
+            watch.terminate()
+            try:
+                watch.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                watch.kill()
+        shutil.rmtree(outdir, ignore_errors=True)
+    return watch.returncode if watch.returncode and watch.returncode > 0 else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
