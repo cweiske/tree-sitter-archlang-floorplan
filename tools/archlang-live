@@ -35,15 +35,22 @@ PAGE = """<!DOCTYPE html>
 <style>
   :root { color-scheme: light; }
   body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #f4f4f2; color: #222; }
-  header { position: sticky; top: 0; display: flex; gap: 1em; align-items: baseline;
-           padding: .5em 1em; background: #fff; border-bottom: 1px solid #ddd; }
+  /* Each drawing is scaled to fit the window below the header. */
+  :root { --header: 2.5em; --gap: 1em; }
+  * { box-sizing: border-box; }
+  header { position: sticky; top: 0; z-index: 1; height: var(--header);
+           display: flex; gap: 1em; align-items: center;
+           padding: 0 1em; background: #fff; border-bottom: 1px solid #ddd; }
   header h1 { font-size: 1em; margin: 0; }
   #status { color: #666; }
   #status.stale { color: #b00; }
-  main { padding: 1em; display: grid; gap: 1em; }
-  figure { margin: 0; background: #fff; border: 1px solid #ddd; padding: .5em; }
+  main { padding: var(--gap); display: grid; gap: var(--gap); }
+  figure { margin: 0; background: #fff; border: 1px solid #ddd; padding: .5em;
+           height: calc(100vh - var(--header) - 2 * var(--gap));
+           height: calc(100dvh - var(--header) - 2 * var(--gap));
+           display: flex; flex-direction: column; }
   figcaption { color: #666; margin-bottom: .5em; }
-  img { display: block; max-width: 100%; height: auto; margin: auto; }
+  img { display: block; flex: 1; min-height: 0; width: 100%; object-fit: contain; }
 </style>
 </head>
 <body>
