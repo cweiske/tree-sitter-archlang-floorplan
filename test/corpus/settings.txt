@@ -1,0 +1,322 @@
+================================================================================
+Units, grid, paper and scale
+================================================================================
+
+plan "P" {
+  units mm
+  grid 50
+  paper A3 landscape
+  paper a4
+  scale 1:100
+  scale 1:50 hidden
+  scale hidden
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (units_setting
+        (identifier))
+      (grid_setting
+        (number))
+      (paper_setting
+        (identifier)
+        (constant))
+      (paper_setting
+        (identifier))
+      (scale_setting
+        (ratio
+          (number)
+          (number)))
+      (scale_setting
+        (ratio
+          (number)
+          (number)))
+      (scale_setting))))
+
+================================================================================
+North
+================================================================================
+
+plan "P" {
+  north up
+  north 30
+  north left hidden
+  north hidden
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (north_setting
+        (constant))
+      (north_setting
+        (number))
+      (north_setting
+        (constant))
+      (north_setting))))
+
+================================================================================
+Heights and datum
+================================================================================
+
+plan "P" {
+  height 3000
+  height 2700 clear 2400
+  datum level -1
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (height_setting
+        (number))
+      (height_setting
+        (number)
+        (number))
+      (datum_setting
+        (unary_expression
+          (number))))))
+
+================================================================================
+Dims, schedule, legend and notes
+================================================================================
+
+plan "P" {
+  dims auto
+  dims auto all
+  schedule rooms net
+  schedule openings sizes
+  schedule outdoor
+  legend
+  legend all
+  notes "First" "Second"
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (dims_setting)
+      (dims_setting
+        (constant))
+      (schedule_setting
+        (constant)
+        (constant))
+      (schedule_setting
+        (constant)
+        (constant))
+      (schedule_setting
+        (constant))
+      (legend_setting)
+      (legend_setting
+        (constant))
+      (notes
+        (string
+          (string_content))
+        (string
+          (string_content))))))
+
+================================================================================
+Title, sheet text and accessibility
+================================================================================
+
+plan "P" {
+  title { project "House" drawn_by "Me" date "2026-01-01" number "A-1" revision "B" }
+  title hidden
+  sheet text { decimal "," total "SUMME" }
+  accTitle "Plan"
+  accDescr "A small plan"
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (title
+        (title_field
+          (string
+            (string_content)))
+        (title_field
+          (string
+            (string_content)))
+        (title_field
+          (string
+            (string_content)))
+        (title_field
+          (string
+            (string_content)))
+        (title_field
+          (string
+            (string_content))))
+      (title)
+      (sheet_text
+        (sheet_text_entry
+          (identifier)
+          (string
+            (string_content)))
+        (sheet_text_entry
+          (identifier)
+          (string
+            (string_content))))
+      (accessibility
+        (string
+          (string_content)))
+      (accessibility
+        (string
+          (string_content))))))
+
+================================================================================
+Site
+================================================================================
+
+plan "P" {
+  site {
+    street south
+    hemisphere north
+    boundary (0,0) (10000,0) (10000,8000)
+    ground -150
+    datum 12000 "NN"
+    terrain { tri (0,0,0) (1000,0,0) (0,1000,50) }
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (site
+        (identifier)
+        (identifier)
+        (points
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number)))
+        (unary_expression
+          (number))
+        (number)
+        (string
+          (string_content))
+        (terrain
+          (triangle
+            (point
+              (number)
+              (number)
+              (number))
+            (point
+              (number)
+              (number)
+              (number))
+            (point
+              (number)
+              (number)
+              (number))))))))
+
+================================================================================
+Axes
+================================================================================
+
+plan "P" {
+  axes {
+    x at 0, 4000, 8000
+    y at 0, W / 2
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (axes
+        (axis_row
+          (constant)
+          (number)
+          (number)
+          (number))
+        (axis_row
+          (constant)
+          (number)
+          (binary_expression
+            (identifier)
+            (number)))))))
+
+================================================================================
+Themes and styles
+================================================================================
+
+plan "P" {
+  theme blueprint
+  theme dark { wall: "#fff" lineWeight: 1.3 }
+  theme { background "#000" }
+  theme from "#336699"
+  style room { fill: "#eee" }
+  show route ped
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (theme
+        (identifier))
+      (theme
+        (identifier)
+        (config_block
+          (config_entry
+            (identifier)
+            (string
+              (string_content)))
+          (config_entry
+            (identifier)
+            (number))))
+      (theme
+        (config_block
+          (config_entry
+            (identifier)
+            (string
+              (string_content)))))
+      (theme
+        (string
+          (string_content)))
+      (style
+        (identifier)
+        (config_block
+          (config_entry
+            (identifier)
+            (string
+              (string_content)))))
+      (show_route
+        (identifier)))))

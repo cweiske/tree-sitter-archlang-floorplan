@@ -1,0 +1,97 @@
+================================================================================
+Keywords as names
+================================================================================
+
+plan "P" {
+  let floor = 3
+  let verge = floor(2.5)
+  room id=eave at (floor, 0) size 1x1
+  wall id=room exterior thickness 200 { (0,0) (1,0) }
+  set door(swing: out)
+  style room { fill: "#eee" }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (let
+        (identifier)
+        (number))
+      (let
+        (identifier)
+        (call
+          (identifier)
+          (arguments
+            (number))))
+      (room
+        (identifier)
+        (point
+          (identifier)
+          (number))
+        (dimensions
+          (dimension)))
+      (wall
+        (identifier)
+        (identifier)
+        (number)
+        (path
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))))
+      (set
+        (identifier)
+        (set_entry
+          (identifier)
+          (identifier)))
+      (style
+        (identifier)
+        (config_block
+          (config_entry
+            (identifier)
+            (string
+              (string_content))))))))
+
+================================================================================
+Hyphenated keywords
+================================================================================
+
+plan "P" {
+  room id=b right-of a size 1x1
+  room id=c left-of a size 1x1
+  let d = right - of
+  furniture bed in b anchor bottom-left
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (room
+        (identifier)
+        (identifier)
+        (dimensions
+          (dimension)))
+      (room
+        (identifier)
+        (identifier)
+        (dimensions
+          (dimension)))
+      (let
+        (identifier)
+        (binary_expression
+          (identifier)
+          (identifier)))
+      (furniture
+        (identifier)
+        (identifier)
+        (anchor)))))

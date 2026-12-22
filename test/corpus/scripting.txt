@@ -1,0 +1,302 @@
+================================================================================
+Let and functions
+================================================================================
+
+plan "P" {
+  let W = 4000
+  let area(w, h) = w * h / 1000000
+  let names = ["A", "B"]
+  W = 5000
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (let
+        (identifier)
+        (number))
+      (function_definition
+        (identifier)
+        (parameters
+          (identifier)
+          (identifier))
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (number)))
+      (let
+        (identifier)
+        (array
+          (string
+            (string_content))
+          (string
+            (string_content))))
+      (assignment
+        (identifier)
+        (number)))))
+
+================================================================================
+Control flow
+================================================================================
+
+plan "P" {
+  for i in 0..COUNT {
+    if i == 0 { room at (0,0) size 1x1 } else if i > 2 { } else { }
+  }
+  while n < 3 { }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (for
+        (identifier)
+        (binary_expression
+          (number)
+          (identifier))
+        (block
+          (if
+            (binary_expression
+              (identifier)
+              (number))
+            (block
+              (room
+                (point
+                  (number)
+                  (number))
+                (dimensions
+                  (dimension))))
+            (if
+              (binary_expression
+                (identifier)
+                (number))
+              (block)
+              (block)))))
+      (while
+        (binary_expression
+          (identifier)
+          (number))
+        (block)))))
+
+================================================================================
+Set and keep
+================================================================================
+
+plan "P" {
+  set door(swing: out, width: 900)
+  set room()
+  keep align a.left b.left soft
+  keep equal width a b
+  keep offset a.left from b.right 1200 advisory
+  keep min clear hall 1200
+  keep on axis 3 w1
+  keep on axis B wall_b segment 1
+  keep stacked stair on levels 1 2
+  keep fixed axis 2 at 4000 hard
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (set
+        (identifier)
+        (set_entry
+          (identifier)
+          (identifier))
+        (set_entry
+          (identifier)
+          (number)))
+      (set
+        (identifier))
+      (keep
+        (keep_reference
+          (reference
+            (identifier)
+            (property)))
+        (keep_reference
+          (reference
+            (identifier)
+            (property)))
+        (constant))
+      (keep
+        (constant)
+        (keep_reference
+          (identifier))
+        (keep_reference
+          (identifier)))
+      (keep
+        (keep_reference
+          (reference
+            (identifier)
+            (property)))
+        (keep_reference
+          (reference
+            (identifier)
+            (property)))
+        (number)
+        (constant))
+      (keep
+        (keep_reference
+          (identifier))
+        (number))
+      (keep
+        (number)
+        (keep_reference
+          (identifier)))
+      (keep
+        (identifier)
+        (keep_reference
+          (identifier)
+          (number)))
+      (keep
+        (keep_reference
+          (identifier))
+        (number)
+        (number))
+      (keep
+        (keep_reference
+          (number))
+        (number)
+        (constant)))))
+
+================================================================================
+Components, imports and instances
+================================================================================
+
+plan "P" {
+  import "lib/doors.arch": single, double as dbl
+  import "lib/all.arch": *
+  import "wing.arch" as wing
+  component unit(x, y) {
+    room at (x, y) size 1x1
+  }
+  component empty() { }
+  unit(0, 0)
+  place wing() as west at (0,0) rotate 90 mirror x
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (import
+        (string
+          (string_content))
+        (import_item
+          (identifier))
+        (import_item
+          (identifier)
+          (identifier)))
+      (import
+        (string
+          (string_content)))
+      (import
+        (string
+          (string_content))
+        (identifier))
+      (component
+        (identifier)
+        (parameters
+          (identifier)
+          (identifier))
+        (block
+          (room
+            (point
+              (identifier)
+              (identifier))
+            (dimensions
+              (dimension)))))
+      (component
+        (identifier)
+        (parameters)
+        (block))
+      (component_call
+        (identifier)
+        (arguments
+          (number)
+          (number)))
+      (place
+        (identifier)
+        (arguments)
+        (identifier)
+        (point
+          (number)
+          (number))
+        (number)
+        (constant)))))
+
+================================================================================
+Levels, zones and strips
+================================================================================
+
+plan "P" {
+  level 1 "Ground" { }
+  level -1 height 2400 slab 200 clear 2200 { }
+  zone west "West wing" {
+    zone galleries { }
+  }
+  strip right at (0,0) gap 0 height 4000 {
+    room id=a size 3000 label "A" uses bedroom
+    room size 2000x4000
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (level
+        (number)
+        (string
+          (string_content))
+        (block))
+      (level
+        (unary_expression
+          (number))
+        (number)
+        (number)
+        (number)
+        (block))
+      (zone
+        (identifier)
+        (string
+          (string_content))
+        (block
+          (zone
+            (identifier)
+            (block))))
+      (strip
+        (constant)
+        (point
+          (number)
+          (number))
+        (number)
+        (number)
+        (strip_room
+          (identifier)
+          (number)
+          (string
+            (string_content))
+          (use))
+        (strip_room
+          (dimensions
+            (dimension)))))))

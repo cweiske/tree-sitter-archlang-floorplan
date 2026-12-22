@@ -10,7 +10,8 @@
         "arch"
       ],
       "injection-regex": "^(arch|archlang)$",
-      "class-name": "TreeSitterArchlang"
+      "class-name": "TreeSitterArchlang",
+      "highlights": "queries/highlights.scm"
     }
   ],
   "metadata": {

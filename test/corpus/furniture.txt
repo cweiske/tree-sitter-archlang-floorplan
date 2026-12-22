@@ -1,0 +1,101 @@
+================================================================================
+Placed furniture
+================================================================================
+
+plan "P" {
+  furniture bed at (300,300) size 1500x2000 label "Bed" rotate 90 mirror
+  furniture id=s sofa at (0,0) facing tv clear front 600
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (furniture
+        (identifier)
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension))
+        (string
+          (string_content))
+        (number))
+      (furniture
+        (identifier)
+        (identifier)
+        (point
+          (number)
+          (number))
+        (identifier)
+        (constant)
+        (number)))))
+
+================================================================================
+Furniture against walls
+================================================================================
+
+plan "P" {
+  furniture wc against wall w1 segment north offset 200 side left in bath
+  furniture counter against kitchen.top offset 1200
+  furniture stove against wall w1 segment containing r.left
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (furniture
+        (identifier)
+        (identifier)
+        (segment
+          (constant))
+        (number)
+        (identifier)
+        (identifier))
+      (furniture
+        (identifier)
+        (reference
+          (identifier)
+          (property))
+        (number))
+      (furniture
+        (identifier)
+        (identifier)
+        (segment
+          (reference
+            (identifier)
+            (property)))))))
+
+================================================================================
+Furniture in rooms
+================================================================================
+
+plan "P" {
+  furniture bed in bed1 anchor top-right flush inset 300 size 1500x2000
+  furniture table in dining centered
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (furniture
+        (identifier)
+        (identifier)
+        (anchor)
+        (number)
+        (dimensions
+          (dimension)))
+      (furniture
+        (identifier)
+        (identifier)))))

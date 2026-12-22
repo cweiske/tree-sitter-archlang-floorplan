@@ -1,0 +1,65 @@
+================================================================================
+Unknown statement
+================================================================================
+
+plan "P" {
+  units mm
+  marker (0,0) r 250
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    name: (string
+      (string_content))
+    body: (block
+      (units_setting
+        value: (identifier))
+      (component_call
+        name: (identifier)
+        arguments: (arguments
+          (number)
+          (number)))
+      (ERROR
+        (identifier)
+        (number)))))
+
+================================================================================
+Missing closing brace
+================================================================================
+
+plan "P" {
+  units mm
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    name: (string
+      (string_content))
+    body: (block
+      (units_setting
+        value: (identifier))
+      (MISSING "}"))))
+
+================================================================================
+Semicolon
+================================================================================
+
+plan "P" {
+  units mm;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    name: (string
+      (string_content))
+    body: (block
+      (units_setting
+        value: (identifier))
+      (ERROR
+        (UNEXPECTED ';')))))
+

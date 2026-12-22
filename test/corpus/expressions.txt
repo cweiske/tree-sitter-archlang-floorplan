@@ -1,0 +1,214 @@
+================================================================================
+Operator precedence
+================================================================================
+
+plan "P" {
+  let a = 1 + 2 * 3 - -4 % 5
+  let b = x || y && z == 1 != 2 < 3 >= 4
+  let c = !done
+  let d = 0..n + 1
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (let
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (number)
+            (binary_expression
+              (number)
+              (number)))
+          (binary_expression
+            (unary_expression
+              (number))
+            (number))))
+      (let
+        (identifier)
+        (binary_expression
+          (identifier)
+          (binary_expression
+            (identifier)
+            (binary_expression
+              (binary_expression
+                (identifier)
+                (number))
+              (binary_expression
+                (binary_expression
+                  (number)
+                  (number))
+                (number))))))
+      (let
+        (identifier)
+        (unary_expression
+          (identifier)))
+      (let
+        (identifier)
+        (binary_expression
+          (number)
+          (binary_expression
+            (identifier)
+            (number)))))))
+
+================================================================================
+Calls, subscripts and references
+================================================================================
+
+plan "P" {
+  let a = max(1, floor(2.5)) + arr[i][0]
+  let b = west.main.left
+  let c = axis.3
+  let d = (1 + 2) * 3
+  let e = if a > 2 { 1 } else { 2 }
+  let f = true
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (let
+        (identifier)
+        (binary_expression
+          (call
+            (identifier)
+            (arguments
+              (number)
+              (call
+                (identifier)
+                (arguments
+                  (number)))))
+          (subscript
+            (subscript
+              (identifier)
+              (identifier))
+            (number))))
+      (let
+        (identifier)
+        (reference
+          (identifier)
+          (property)
+          (property)))
+      (let
+        (identifier)
+        (reference
+          (identifier)
+          (property)))
+      (let
+        (identifier)
+        (binary_expression
+          (parenthesized_expression
+            (binary_expression
+              (number)
+              (number)))
+          (number)))
+      (let
+        (identifier)
+        (if_expression
+          (binary_expression
+            (identifier)
+            (number))
+          (number)
+          (number)))
+      (let
+        (identifier)
+        (boolean)))))
+
+================================================================================
+Number formats
+================================================================================
+
+plan "P" {
+  let a = [12, 0.5, .5, 20mm, 40cm, 3.5m, 12ft, 6in, 12ft6in]
+  room at (0,0) size 4000x3000
+  room at (0,0) size 3mx4.5m
+  room at (0,0) size 12ft6inx10ft
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (let
+        (identifier)
+        (array
+          (number)
+          (number)
+          (number)
+          (number)
+          (number)
+          (number)
+          (number)
+          (number)
+          (number)))
+      (room
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension)))
+      (room
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension)))
+      (room
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension))))))
+
+================================================================================
+Strings
+================================================================================
+
+plan "P" {
+  notes "plain" "esc \"quoted\" \\ \n" "{n} units of {w / 1000} m" "# not a comment"
+  notes ""
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (notes
+        (string
+          (string_content))
+        (string
+          (string_content)
+          (escape_sequence)
+          (string_content)
+          (escape_sequence)
+          (string_content)
+          (escape_sequence)
+          (string_content)
+          (escape_sequence))
+        (string
+          (interpolation
+            (identifier))
+          (string_content)
+          (interpolation
+            (binary_expression
+              (identifier)
+              (number)))
+          (string_content))
+        (string
+          (string_content)))
+      (notes
+        (string)))))

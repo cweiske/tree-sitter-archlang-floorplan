@@ -1,0 +1,198 @@
+================================================================================
+Free doors
+================================================================================
+
+plan "P" {
+  door at (1500,4000) width 900 wall exterior hinge left swing in
+  door sliding id=d1 at (0,0) width 1800 slide both open 0.5 head 2100
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (door
+        (point
+          (number)
+          (number))
+        (number)
+        (identifier)
+        (hinge
+          (constant))
+        (swing
+          (constant)))
+      (door
+        (opening_kind)
+        (identifier)
+        (point
+          (number)
+          (number))
+        (number)
+        (constant)
+        (number)
+        (number)))))
+
+================================================================================
+Hosted doors
+================================================================================
+
+plan "P" {
+  door on w1 at 1200 width 900 hinge near start swing outward
+  door on hall.bottom at center width 900 swing into hall
+  door between hall and bedroom at 800 from start width 800 swing into bedroom
+  door on w1 at 50% width 900
+  door double on w1 at axis 3 width 1600
+  door on w1 at corner r.right width 900 barn
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (door
+        (identifier)
+        (attachment
+          (number))
+        (number)
+        (hinge
+          (constant))
+        (swing
+          (constant)))
+      (door
+        (reference
+          (identifier)
+          (property))
+        (attachment
+          (constant))
+        (number)
+        (swing
+          (identifier)))
+      (door
+        (identifier)
+        (identifier)
+        (attachment
+          (number)
+          (identifier))
+        (number)
+        (swing
+          (identifier)))
+      (door
+        (identifier)
+        (attachment
+          (number))
+        (number))
+      (door
+        (opening_kind)
+        (identifier)
+        (attachment
+          (number))
+        (number))
+      (door
+        (identifier)
+        (attachment
+          (reference
+            (identifier)
+            (property)))
+        (number)
+        (opening_kind)))))
+
+================================================================================
+Windows and openings
+================================================================================
+
+plan "P" {
+  window on living.left width 1500
+  window casement id=w at (0,0) width 1200 wall exterior hinge right sill 900 head 2100
+  opening between hall and living at 500 from hall.top width 1200 head 2400
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (window
+        (reference
+          (identifier)
+          (property))
+        (number))
+      (window
+        (opening_kind)
+        (identifier)
+        (point
+          (number)
+          (number))
+        (number)
+        (identifier)
+        (hinge
+          (constant))
+        (number)
+        (number))
+      (opening
+        (identifier)
+        (identifier)
+        (attachment
+          (number)
+          (reference
+            (identifier)
+            (property)))
+        (number)
+        (number)))))
+
+================================================================================
+Wall clause and wall statement
+================================================================================
+
+plan "P" {
+  door at (0,0) width 900
+  wall exterior thickness 200 { (0,0) (1,0) }
+  door at (0,0) width 900 wall exterior
+  wall exterior thickness 200 { (0,0) (1,0) }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (door
+        (point
+          (number)
+          (number))
+        (number))
+      (wall
+        (identifier)
+        (number)
+        (path
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))))
+      (door
+        (point
+          (number)
+          (number))
+        (number)
+        (identifier))
+      (wall
+        (identifier)
+        (number)
+        (path
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number)))))))

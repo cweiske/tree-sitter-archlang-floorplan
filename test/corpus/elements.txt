@@ -1,0 +1,480 @@
+================================================================================
+Walls
+================================================================================
+
+plan "P" {
+  wall exterior thickness 200 { (0,0) (4000,0) (4000,3000) close }
+  wall id=w1 partition id=w2 thickness 100 material brick scale 2 angle 45 height 2700 status new retaining left { (0,0) arc (1000,1000) radius 1000 cw major }
+  wall partition thickness 100 between hall and kitchen
+  wall exterior thickness 200 around [hall kitchen]
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (wall
+        (identifier)
+        (number)
+        (path
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))))
+      (wall
+        (identifier)
+        (identifier)
+        (identifier)
+        (number)
+        (material
+          (identifier)
+          (number)
+          (number))
+        (number)
+        (identifier)
+        (constant)
+        (path
+          (point
+            (number)
+            (number))
+          (arc
+            (point
+              (number)
+              (number))
+            (number)
+            (constant))))
+      (wall
+        (identifier)
+        (number)
+        (identifier)
+        (identifier))
+      (wall
+        (identifier)
+        (number)
+        (identifier)
+        (identifier)))))
+
+================================================================================
+Rooms
+================================================================================
+
+plan "P" {
+  room id=living at (0,0) size 4000x3000 label "Living" uses living dining floor tile
+  room id=hall right-of living align top gap 100 size 1500 x 3000
+  room polygon (0,0) (4000,0) (4000,3000) (0,3000) label "L" at (100,100)
+  room circle at (0,0) radius 2000
+  room at (0,0) size 3m x 4m floor boards 150x2000 joint 5 along x origin (0,0)
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (room
+        (identifier)
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension))
+        (string
+          (string_content))
+        (use)
+        (use)
+        (floor
+          (identifier)))
+      (room
+        (identifier)
+        (identifier)
+        (identifier)
+        (number)
+        (dimensions
+          (number)
+          (number)))
+      (room
+        (points
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number)))
+        (string
+          (string_content))
+        (point
+          (number)
+          (number)))
+      (room
+        (point
+          (number)
+          (number))
+        (number))
+      (room
+        (point
+          (number)
+          (number))
+        (dimensions
+          (number)
+          (number))
+        (floor
+          (identifier)
+          (dimensions
+            (dimension))
+          (number)
+          (constant)
+          (point
+            (number)
+            (number)))))))
+
+================================================================================
+Walls from rooms
+================================================================================
+
+plan "P" {
+  walls from rooms exterior 200 partition 100
+  walls from rooms exterior 200 partition 100 status existing {
+    except garage store
+    open id=o1 between living and hall width 900
+    between hall and bath thickness 150
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (walls_from_rooms
+        (number)
+        (number))
+      (walls_from_rooms
+        (number)
+        (number)
+        (identifier)
+        (except
+          (identifier)
+          (identifier))
+        (open_between
+          (identifier)
+          (identifier)
+          (identifier)
+          (number))
+        (wall_between
+          (identifier)
+          (identifier)
+          (number))))))
+
+================================================================================
+Stairs, columns and lifts
+================================================================================
+
+plan "P" {
+  column id=c1 at (0,0) size 300x300
+  stair id=s1 at (100,1000) size 900x3250 dir up width 900
+  stair dir down width 1000 {
+    flight at (0,0) size 1000x3000
+    landing at (0,3000) size 1000x1000 winders 3
+  }
+  elevator at (0,0) size 1500x1500
+  escalator at (0,0) size 1000x6000 dir up
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (column
+        (identifier)
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension)))
+      (stair
+        (identifier)
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension))
+        (constant)
+        (number))
+      (stair
+        (constant)
+        (number)
+        (stair_piece
+          (point
+            (number)
+            (number))
+          (dimensions
+            (dimension)))
+        (stair_piece
+          (point
+            (number)
+            (number))
+          (dimensions
+            (dimension))
+          (number)))
+      (elevator
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension)))
+      (escalator
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension))
+        (constant)))))
+
+================================================================================
+Roofs
+================================================================================
+
+plan "P" {
+  roof overhang 400
+  roof overhang 400 wall shell ridge x pitch 30 eaves 2500 status new
+  roof polygon (0,0) (1,0) (1,1) edges eave verge wall eave pitch 35 ceiling 2400 slope 1 flat 300
+  roof_window id=rw at (1000,1000) width 800 length 1200 roof r1 status new
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (roof
+        (number))
+      (roof
+        (number)
+        (identifier)
+        (constant)
+        (number)
+        (number)
+        (identifier))
+      (roof
+        (points
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number)))
+        (roof_edge)
+        (roof_edge)
+        (roof_edge)
+        (roof_edge)
+        (number)
+        (number)
+        (number)
+        (number))
+      (roof_window
+        (identifier)
+        (point
+          (number)
+          (number))
+        (number)
+        (number)
+        (identifier)
+        (identifier)))))
+
+================================================================================
+Voids, outdoor, fences and routes
+================================================================================
+
+plan "P" {
+  void id=v at (0,0) size 1000x3000 rail left, top right
+  void polygon (0,0) (1,0) (1,1) (0,1) rail 0, 2
+  outdoor balcony id=b at (0,0) size 3000x1200 label "Balcony" rail top
+  outdoor lawn polygon (0,0) (1,0) (1,1)
+  fence { (0,0) (1000,0) }
+  fence id=f picket { (0,0) (1000,0) (1000,1000) close }
+  route id=r ped (0,0) (1000,0) label "Path"
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (void
+        (identifier)
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension))
+        (rail_edge)
+        (rail_edge)
+        (rail_edge))
+      (void
+        (points
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number)))
+        (rail_edge
+          (number))
+        (rail_edge
+          (number)))
+      (outdoor
+        (identifier)
+        (identifier)
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension))
+        (string
+          (string_content))
+        (rail_edge))
+      (outdoor
+        (identifier)
+        (points
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))))
+      (fence
+        (path
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))))
+      (fence
+        (identifier)
+        (identifier)
+        (path
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))))
+      (route
+        (identifier)
+        (identifier)
+        (points
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number)))
+        (string
+          (string_content))))))
+
+================================================================================
+Dimensions and sections
+================================================================================
+
+plan "P" {
+  dim (0,0)->(4000,0)
+  dim faces (0,H)->(W,H) offset 600 text "{W} mm"
+  dim radius w1 segment 2 offset 300
+  dim diameter tower
+  section A (0,2000)->(8000,2000) look north
+  section 2 (0,0)->(0,10) look east
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (dim
+        (point
+          (number)
+          (number))
+        (point
+          (number)
+          (number)))
+      (dim
+        (constant)
+        (point
+          (number)
+          (identifier))
+        (point
+          (identifier)
+          (identifier))
+        (number)
+        (string
+          (interpolation
+            (identifier))
+          (string_content)))
+      (dim
+        (identifier)
+        (segment
+          (number))
+        (number))
+      (dim
+        (identifier))
+      (section
+        (identifier)
+        (point
+          (number)
+          (number))
+        (point
+          (number)
+          (number))
+        (identifier))
+      (section
+        (number)
+        (point
+          (number)
+          (number))
+        (point
+          (number)
+          (number))
+        (identifier)))))
