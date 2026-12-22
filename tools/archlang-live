@@ -35,20 +35,21 @@ PAGE = """<!DOCTYPE html>
 <style>
   :root { color-scheme: light; }
   body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #f4f4f2; color: #222; }
-  /* Each drawing is scaled to fit the window below the header. */
-  :root { --header: 2.5em; --gap: 1em; }
+  /* The page never scrolls: the header takes its height, the rest of
+     the window goes to <main>, and each drawing is scaled to fill
+     <main>.  Only the levels of a multi-storey plan scroll, in <main>. */
   * { box-sizing: border-box; }
-  header { position: sticky; top: 0; z-index: 1; height: var(--header);
-           display: flex; gap: 1em; align-items: center;
-           padding: 0 1em; background: #fff; border-bottom: 1px solid #ddd; }
+  html, body { height: 100%; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+  header { flex: none; display: flex; gap: 1em; align-items: baseline;
+           padding: .5em 1em; background: #fff; border-bottom: 1px solid #ddd; }
   header h1 { font-size: 1em; margin: 0; }
   #status { color: #666; }
   #status.stale { color: #b00; }
-  main { padding: var(--gap); display: grid; gap: var(--gap); }
+  main { flex: 1; min-height: 0; overflow: auto; padding: 1em; }
   figure { margin: 0; background: #fff; border: 1px solid #ddd; padding: .5em;
-           height: calc(100vh - var(--header) - 2 * var(--gap));
-           height: calc(100dvh - var(--header) - 2 * var(--gap));
-           display: flex; flex-direction: column; }
+           height: 100%; display: flex; flex-direction: column; }
+  figure + figure { margin-top: 1em; }
   figcaption { color: #666; margin-bottom: .5em; }
   img { display: block; flex: 1; min-height: 0; width: 100%; object-fit: contain; }
 </style>
