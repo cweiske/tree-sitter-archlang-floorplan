@@ -274,8 +274,16 @@ Flycheck uses `flycheck-archlang-executable' instead."
   :type '(repeat string)
   :group 'archlang-ts)
 
-(defcustom archlang-ts-mode-show-fix t
-  "Non-nil means flymake and flycheck messages include ArchLang's fix."
+(defcustom archlang-ts-mode-show-hints t
+  "Non-nil means flymake and flycheck messages include ArchLang's hints.
+Hints are specific to the error, like a did-you-mean for a misspelt word."
+  :type 'boolean
+  :group 'archlang-ts)
+
+(defcustom archlang-ts-mode-show-fix nil
+  "Non-nil means flymake and flycheck messages include ArchLang's fix.
+The fix is the catalogued remedy for the error code, the same
+lengthy text for every error with that code."
   :type 'boolean
   :group 'archlang-ts)
 
@@ -306,9 +314,13 @@ Line and column are 1-based, the span is a [start, end) offset pair."
   "Return the message of DIAGNOSTIC, without its code."
   (let ((message (alist-get 'message diagnostic))
         (file (alist-get 'file diagnostic))
+        (hints (alist-get 'hints diagnostic))
         (fix (alist-get 'fix diagnostic)))
     (concat message
             (if file (format " (in %s)" file) "")
+            (if archlang-ts-mode-show-hints
+                (mapconcat (lambda (hint) (format "\nhint: %s" hint)) hints "")
+              "")
             (if (and fix archlang-ts-mode-show-fix)
                 (format "\nfix: %s" fix)
               ""))))
