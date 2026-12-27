@@ -65,6 +65,16 @@ plan "Studio" {
   roof overhang 400 wall shell
 # ^ type.builtin
 #                   ^ attribute
+  roof overhang 400 verge 300 ridge x pitch 30 up pitch 45 dormer up 0 1 eaves 4000 pitch 25
+#                   ^ attribute
+#                                              ^ constant.builtin
+#                                                          ^ attribute
+  wall exterior thickness 200 load_bearing { (0,0) (1,0) }
+#                             ^ attribute
+  outdoor deck at (0,0) size 1x1 steps down bottom risers 3 going 300
+#                                ^ attribute
+#                                      ^ constant.builtin
+#                                                  ^ attribute
   import "lib/doors.arch": single
 # ^ keyword.import
 #                          ^ function

@@ -967,6 +967,16 @@
             "named": true
           }
         ]
+      },
+      "modifier": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "constant",
+            "named": true
+          }
+        ]
       }
     }
   },
@@ -1056,6 +1066,36 @@
           }
         ]
       },
+      "landing": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "reference",
+            "named": true
+          }
+        ]
+      },
+      "landing_number": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "number",
+            "named": true
+          }
+        ]
+      },
+      "lift": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "lift",
+            "named": true
+          }
+        ]
+      },
       "open": {
         "multiple": true,
         "required": false,
@@ -1127,6 +1167,72 @@
       "width": {
         "multiple": true,
         "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "dormer",
+    "named": true,
+    "fields": {
+      "ceiling": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "eaves": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "from": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "pitch": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "side": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "constant",
+            "named": true
+          }
+        ]
+      },
+      "to": {
+        "multiple": false,
+        "required": true,
         "types": [
           {
             "type": "_expression",
@@ -1258,6 +1364,32 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "faces",
+    "named": true,
+    "fields": {
+      "edge": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "constant",
+            "named": true
+          }
+        ]
+      },
+      "wall": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "constant",
             "named": true
           }
         ]
@@ -1838,7 +1970,27 @@
           }
         ]
       },
+      "coverage": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
       "distance": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "far": {
         "multiple": false,
         "required": false,
         "types": [
@@ -1891,10 +2043,14 @@
     },
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "keep_reference",
+          "named": true
+        },
+        {
+          "type": "setback",
           "named": true
         }
       ]
@@ -2050,6 +2206,32 @@
           }
         ]
       }
+    }
+  },
+  {
+    "type": "lift",
+    "named": true,
+    "fields": {
+      "height": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "constant",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -2256,6 +2438,36 @@
           }
         ]
       },
+      "landing": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "reference",
+            "named": true
+          }
+        ]
+      },
+      "landing_number": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "number",
+            "named": true
+          }
+        ]
+      },
+      "lift": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "lift",
+            "named": true
+          }
+        ]
+      },
       "open": {
         "multiple": true,
         "required": false,
@@ -2411,6 +2623,16 @@
         "types": [
           {
             "type": "dimensions",
+            "named": true
+          }
+        ]
+      },
+      "steps": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "steps",
             "named": true
           }
         ]
@@ -2720,6 +2942,16 @@
           }
         ]
       },
+      "dormer": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "dormer",
+            "named": true
+          }
+        ]
+      },
       "eaves": {
         "multiple": true,
         "required": false,
@@ -2800,6 +3032,16 @@
           }
         ]
       },
+      "side": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "roof_side",
+            "named": true
+          }
+        ]
+      },
       "slope": {
         "multiple": true,
         "required": false,
@@ -2816,6 +3058,16 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "verge": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
             "named": true
           }
         ]
@@ -2840,6 +3092,52 @@
     "type": "roof_edge",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "roof_side",
+    "named": true,
+    "fields": {
+      "ceiling": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "eaves": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "pitch": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "side": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "constant",
+            "named": true
+          }
+        ]
+      }
+    }
   },
   {
     "type": "roof_window",
@@ -2931,6 +3229,26 @@
         "types": [
           {
             "type": "point",
+            "named": true
+          }
+        ]
+      },
+      "clear": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "dimensions",
+            "named": true
+          }
+        ]
+      },
+      "faces": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "faces",
             "named": true
           }
         ]
@@ -3298,6 +3616,32 @@
     }
   },
   {
+    "type": "setback",
+    "named": true,
+    "fields": {
+      "distance": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "side": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "constant",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "sheet_text",
     "named": true,
     "fields": {},
@@ -3480,6 +3824,16 @@
           }
         ]
       },
+      "rail": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "rail_edge",
+            "named": true
+          }
+        ]
+      },
       "size": {
         "multiple": true,
         "required": false,
@@ -3540,6 +3894,16 @@
           }
         ]
       },
+      "risers": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
       "size": {
         "multiple": true,
         "required": false,
@@ -3550,12 +3914,78 @@
           }
         ]
       },
+      "turn": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "constant",
+            "named": true
+          }
+        ]
+      },
       "winders": {
         "multiple": true,
         "required": false,
         "types": [
           {
             "type": "_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "steps",
+    "named": true,
+    "fields": {
+      "direction": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "constant",
+            "named": true
+          }
+        ]
+      },
+      "drop": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "going": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "risers": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "side": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "constant",
             "named": true
           }
         ]
@@ -4347,6 +4777,36 @@
           }
         ]
       },
+      "landing": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "reference",
+            "named": true
+          }
+        ]
+      },
+      "landing_number": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "number",
+            "named": true
+          }
+        ]
+      },
+      "lift": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "lift",
+            "named": true
+          }
+        ]
+      },
       "open": {
         "multiple": true,
         "required": false,
@@ -4725,6 +5185,10 @@
     "named": false
   },
   {
+    "type": "coverage",
+    "named": false
+  },
+  {
     "type": "date",
     "named": false
   },
@@ -4761,11 +5225,19 @@
     "named": false
   },
   {
+    "type": "dormer",
+    "named": false
+  },
+  {
     "type": "double",
     "named": false
   },
   {
     "type": "drawn_by",
+    "named": false
+  },
+  {
+    "type": "drop",
     "named": false
   },
   {
@@ -4813,11 +5285,19 @@
     "named": false
   },
   {
+    "type": "faces",
+    "named": false
+  },
+  {
     "type": "facing",
     "named": false
   },
   {
     "type": "false",
+    "named": false
+  },
+  {
+    "type": "far",
     "named": false
   },
   {
@@ -4866,6 +5346,10 @@
   },
   {
     "type": "glazed_sliding",
+    "named": false
+  },
+  {
+    "type": "going",
     "named": false
   },
   {
@@ -4981,7 +5465,15 @@
     "named": false
   },
   {
+    "type": "lift",
+    "named": false
+  },
+  {
     "type": "living",
+    "named": false
+  },
+  {
+    "type": "load_bearing",
     "named": false
   },
   {
@@ -4994,6 +5486,10 @@
   },
   {
     "type": "material",
+    "named": false
+  },
+  {
+    "type": "max",
     "named": false
   },
   {
@@ -5022,11 +5518,11 @@
   },
   {
     "type": "number",
-    "named": false
+    "named": true
   },
   {
     "type": "number",
-    "named": true
+    "named": false
   },
   {
     "type": "office",
@@ -5129,6 +5625,10 @@
     "named": false
   },
   {
+    "type": "risers",
+    "named": false
+  },
+  {
     "type": "roof",
     "named": false
   },
@@ -5170,6 +5670,10 @@
   },
   {
     "type": "set",
+    "named": false
+  },
+  {
+    "type": "setback",
     "named": false
   },
   {
@@ -5222,6 +5726,10 @@
   },
   {
     "type": "status",
+    "named": false
+  },
+  {
+    "type": "steps",
     "named": false
   },
   {
@@ -5294,6 +5802,10 @@
   },
   {
     "type": "true",
+    "named": false
+  },
+  {
+    "type": "turn",
     "named": false
   },
   {

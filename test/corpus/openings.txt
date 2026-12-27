@@ -196,3 +196,77 @@ plan "P" {
           (point
             (number)
             (number)))))))
+
+================================================================================
+Lift doors and doors on landings
+================================================================================
+
+plan "P" {
+  door garage on g.bottom at center width 2400 lift high 300 head 2100
+  door garage on g.top at center width 2400 lift vertical head 2100
+  door on hall.top at center width 900 on st1.landing 2
+  door on hall.top at center width 900 on st1.landing
+  wall partition thickness 100 { (0,0) (1,0) }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (door
+        (opening_kind)
+        (reference
+          (identifier)
+          (property))
+        (attachment
+          (constant))
+        (number)
+        (lift
+          (constant)
+          (number))
+        (number))
+      (door
+        (opening_kind)
+        (reference
+          (identifier)
+          (property))
+        (attachment
+          (constant))
+        (number)
+        (lift
+          (constant))
+        (number))
+      (door
+        (reference
+          (identifier)
+          (property))
+        (attachment
+          (constant))
+        (number)
+        (reference
+          (identifier)
+          (property))
+        (number))
+      (door
+        (reference
+          (identifier)
+          (property))
+        (attachment
+          (constant))
+        (number)
+        (reference
+          (identifier)
+          (property)))
+      (wall
+        (identifier)
+        (number)
+        (path
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number)))))))

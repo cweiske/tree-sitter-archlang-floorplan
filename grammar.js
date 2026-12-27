@@ -284,14 +284,20 @@ module.exports = grammar({
 
     triangle: $ => seq('tri', $.point, $.point, $.point),
 
-    // dims auto [overall|rooms|walls|all]
+    // dims auto [overall|rooms [clear]|walls|all]
     dims_setting: $ => seq(
       'dims',
       'auto',
-      optional(field('mode', constant($, 'overall', 'rooms', 'walls', 'all'))),
+      optional(choice(
+        seq(
+          field('mode', constant($, 'rooms')),
+          optional(field('modifier', constant($, 'clear'))),
+        ),
+        field('mode', constant($, 'overall', 'walls', 'all')),
+      )),
     ),
 
-    // schedule rooms [net] | openings [sizes] | outdoor
+    // schedule rooms [net] | openings [sizes] | outdoor | fixtures
     schedule_setting: $ => seq(
       'schedule',
       choice(
@@ -303,7 +309,7 @@ module.exports = grammar({
           field('subject', constant($, 'openings')),
           optional(field('modifier', constant($, 'sizes'))),
         ),
-        field('subject', constant($, 'outdoor')),
+        field('subject', constant($, 'outdoor', 'fixtures')),
       ),
     ),
 
@@ -529,6 +535,7 @@ module.exports = grammar({
     ),
 
     // keep align a.left b.left [hard|soft|advisory]
+    // keep site setback front 6000 side 1500 | site coverage max 40% | site far max 0.6
     keep: $ => seq(
       'keep',
       choice(
@@ -539,8 +546,23 @@ module.exports = grammar({
         seq('on', 'axis', field('axis', $._axis_label), $.keep_reference),
         seq('stacked', $.keep_reference, 'on', 'levels', repeat1(field('level', $._expression))),
         seq('fixed', $.keep_reference, 'at', field('position', $._expression)),
+        seq('site', 'setback', repeat1($.setback)),
+        seq(
+          'site',
+          'coverage',
+          'max',
+          field('coverage', $._expression),
+          '%',
+        ),
+        seq('site', 'far', 'max', field('far', $._expression)),
       ),
       optional(field('grade', constant($, 'hard', 'soft', 'advisory'))),
+    ),
+
+    // front 6000
+    setback: $ => seq(
+      field('side', constant($, 'front', 'side', 'rear')),
+      field('distance', $._expression),
     ),
 
     keep_reference: $ => choice(
@@ -586,7 +608,7 @@ module.exports = grammar({
     _id: $ => seq('id', '=', field('id', $.identifier)),
 
     // wall [id=..] exterior thickness 200 [material brick] [height 3000]
-    //   [status new] [retaining left] { (0,0) (100,0) [close] }
+    //   [status new] [retaining left] [load_bearing] { (0,0) (100,0) [close] }
     //   | between a and b | around [a b]
     wall: $ => seq(
       'wall',
@@ -600,6 +622,7 @@ module.exports = grammar({
         seq('height', field('height', $._expression)),
         $._status_clause,
         seq('retaining', field('retaining', constant($, 'left', 'right'))),
+        'load_bearing',
       )),
       choice(
         field('body', $.path),
@@ -635,6 +658,7 @@ module.exports = grammar({
     ),
 
     // room [id=..] at (x,y) size WxH [label ".."] [uses living] [floor tile]
+    // room [id=..] at (x,y) clear WxD [faces left partition]
     room: $ => seq(
       'room',
       optional($._id),
@@ -657,6 +681,8 @@ module.exports = grammar({
       ),
       repeat(choice(
         $._size_clause,
+        seq('clear', field('clear', $.dimensions)),
+        field('faces', $.faces),
         $._room_label_clause,
         $._uses_clause,
         $._floor_clause,
@@ -664,6 +690,13 @@ module.exports = grammar({
     ),
 
     _size_clause: $ => seq('size', field('size', $.dimensions)),
+
+    // faces left partition
+    faces: $ => seq(
+      'faces',
+      field('edge', constant($, 'left', 'right', 'top', 'bottom')),
+      field('wall', constant($, 'partition', 'exterior')),
+    ),
 
     _label_clause: $ => seq('label', field('label', $.string)),
 
@@ -706,7 +739,8 @@ module.exports = grammar({
     _status_clause: $ => seq('status', field('status', $.identifier)),
 
     // door [id=..] [kind] (at (x,y) | on <wall> [at <pos>] | between a and b [at <pos>])
-    //   width 900 [wall <id>] [hinge left] [swing in] [slide left] [open 0.5] [head 2100]
+    //   width 900 [wall <id>] [hinge left] [swing in] [slide left] [open 0.5]
+    //   [lift standard|high 300|vertical] [head 2100] [on <stair>.landing [2]]
     door: $ => seq(
       'door',
       optional($._id),
@@ -771,9 +805,21 @@ module.exports = grammar({
       seq('swing', field('swing', $.swing)),
       seq('slide', field('slide', constant($, 'left', 'right', 'both'))),
       seq('open', field('open', $._expression)),
+      seq('lift', field('lift', $.lift)),
       seq('head', field('head', $._expression)),
+      seq(
+        'on',
+        field('landing', $.reference),
+        optional(field('landing_number', $.number)),
+      ),
       seq('sill', field('sill', $._expression)),
       field('kind', $.opening_kind),
+    ),
+
+    // standard | high 300 | vertical
+    lift: $ => choice(
+      constant($, 'standard', 'vertical'),
+      seq(constant($, 'high'), field('height', $._expression)),
     ),
 
     hinge: $ => choice(
@@ -864,12 +910,12 @@ module.exports = grammar({
       repeat1($._box_clause),
     ),
 
-    // stair [id=..] at (x,y) size WxH dir up [width 900]
-    // stair [id=..] dir up width 900 { flight .. landing .. }
+    // stair [id=..] at (x,y) size WxH dir up [width 900] [rail left]
+    // stair [id=..] dir up width 900 [rail left] { flight .. landing .. }
     stair: $ => seq(
       'stair',
       optional($._id),
-      repeat1($._box_clause),
+      repeat1(choice($._box_clause, $._rail_clause)),
       optional(seq('{', repeat($.stair_piece), '}')),
     ),
 
@@ -878,7 +924,9 @@ module.exports = grammar({
       repeat1(choice(
         seq('at', field('position', $.point)),
         $._size_clause,
+        seq('risers', field('risers', $._expression)),
         seq('winders', field('winders', $._expression)),
+        seq('turn', field('turn', constant($, 'left', 'right'))),
       )),
     ),
 
@@ -903,14 +951,16 @@ module.exports = grammar({
       seq('width', field('width', $._expression)),
     ),
 
-    // roof overhang 400 [wall <id>] | roof polygon (x,y) ...
-    //   [ridge x | rise up | edges eave verge ...] [pitch 30 ...] [status new]
+    // roof overhang 400 [verge 300] [wall <id>] | roof polygon (x,y) ...
+    //   [ridge x | rise up | edges eave verge ...] [pitch 30 ...]
+    //   [up pitch 45 ...] [dormer up 1000 3000 eaves 4000 pitch 25] [status new]
     roof: $ => seq(
       'roof',
       choice(
         seq(
           'overhang',
           field('overhang', $._expression),
+          optional(seq('verge', field('verge', $._expression))),
           optional(seq('wall', field('wall', $._reference))),
         ),
         seq('polygon', field('polygon', $.points)),
@@ -924,9 +974,32 @@ module.exports = grammar({
         seq('ceiling', field('ceiling', $._expression)),
         seq('slope', field('slope', $._expression)),
         seq('flat', field('flat', $._expression)),
+        field('side', $.roof_side),
+        field('dormer', $.dormer),
         $._status_clause,
       )),
     ),
+
+    // up pitch 45 eaves 2400 ceiling 2200: one side of a ridge roof
+    roof_side: $ => prec.right(seq(
+      field('side', constant($, 'up', 'down', 'left', 'right')),
+      repeat1($._roof_side_clause),
+    )),
+
+    _roof_side_clause: $ => choice(
+      seq('pitch', field('pitch', $._expression)),
+      seq('eaves', field('eaves', $._expression)),
+      seq('ceiling', field('ceiling', $._expression)),
+    ),
+
+    // dormer up 1000 3000 eaves 4000 pitch 25 [ceiling 2400]
+    dormer: $ => prec.right(seq(
+      'dormer',
+      field('side', constant($, 'up', 'down', 'left', 'right')),
+      field('from', $._expression),
+      field('to', $._expression),
+      repeat1($._roof_side_clause),
+    )),
 
     roof_edge: _ => choice('eave', 'verge', 'wall'),
 
@@ -964,6 +1037,7 @@ module.exports = grammar({
     rail_edge: $ => choice(...RAIL_EDGES, $.number),
 
     // outdoor [id=..] lawn (at (x,y) size WxH | polygon ...) [label ".."] [rail ..]
+    //   [steps down bottom risers 3 going 300 [drop 450]]
     outdoor: $ => seq(
       'outdoor',
       optional($._id),
@@ -975,8 +1049,21 @@ module.exports = grammar({
         $._polygon_clause,
         $._label_clause,
         $._rail_clause,
+        field('steps', $.steps),
       )),
     ),
+
+    // steps down bottom risers 3 going 300 [drop 450]
+    steps: $ => prec.right(seq(
+      'steps',
+      field('direction', constant($, 'down', 'up')),
+      field('side', constant($, 'top', 'bottom', 'left', 'right')),
+      repeat1(choice(
+        seq('risers', field('risers', $._expression)),
+        seq('going', field('going', $._expression)),
+        seq('drop', field('drop', $._expression)),
+      )),
+    )),
 
     // fence [id=..] [picket|panel|post] { (x,y) (x,y) [close] }
     fence: $ => seq(

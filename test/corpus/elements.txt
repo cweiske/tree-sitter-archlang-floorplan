@@ -478,3 +478,238 @@ plan "P" {
           (number)
           (number))
         (identifier)))))
+
+================================================================================
+Load-bearing walls
+================================================================================
+
+plan "P" {
+  wall id=w exterior thickness 200 load_bearing { (0,0) (100,0) }
+  wall exterior thickness 200 retaining left load_bearing { (0,0) (100,0) }
+  wall partition thickness 100 load_bearing between a and b
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (wall
+        (identifier)
+        (identifier)
+        (number)
+        (path
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))))
+      (wall
+        (identifier)
+        (number)
+        (constant)
+        (path
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))))
+      (wall
+        (identifier)
+        (number)
+        (identifier)
+        (identifier)))))
+
+================================================================================
+Rooms by clear size
+================================================================================
+
+plan "P" {
+  room id=bed at (0,0) clear 3000x3600 faces left partition uses bedroom
+  room right-of bed clear W x D faces top exterior label "Study"
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (room
+        (identifier)
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension))
+        (faces
+          (constant)
+          (constant))
+        (use))
+      (room
+        (identifier)
+        (dimensions
+          (identifier)
+          (identifier))
+        (faces
+          (constant)
+          (constant))
+        (string
+          (string_content))))))
+
+================================================================================
+Stair rails, risers and turning landings
+================================================================================
+
+plan "P" {
+  stair id=s1 at (0,0) size 1000x3000 dir up rail left, right
+  stair id=st1 dir up width 1000 rail left {
+    flight at (0,0) size 1000x2600 risers 11
+    landing at (0,2600) size 1000x1000 winders 3 turn left
+    flight at (1000,2600) size 2600x1000
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (stair
+        (identifier)
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension))
+        (constant)
+        (rail_edge)
+        (rail_edge))
+      (stair
+        (identifier)
+        (constant)
+        (number)
+        (rail_edge)
+        (stair_piece
+          (point
+            (number)
+            (number))
+          (dimensions
+            (dimension))
+          (number))
+        (stair_piece
+          (point
+            (number)
+            (number))
+          (dimensions
+            (dimension))
+          (number)
+          (constant))
+        (stair_piece
+          (point
+            (number)
+            (number))
+          (dimensions
+            (dimension)))))))
+
+================================================================================
+Roof sides, verges and dormers
+================================================================================
+
+plan "P" {
+  roof overhang 400 verge 300 ridge x pitch 30 eaves 2500 up pitch 45 eaves 2400 ceiling 2200 down ceiling 2300
+  roof overhang 400 ridge y pitch 35 left pitch 40 dormer right 1000 3000 eaves 4000 pitch 25 ceiling 2400 status new
+  roof overhang 400 eaves 3000
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (roof
+        (number)
+        (number)
+        (constant)
+        (number)
+        (number)
+        (roof_side
+          (constant)
+          (number)
+          (number)
+          (number))
+        (roof_side
+          (constant)
+          (number)))
+      (roof
+        (number)
+        (constant)
+        (number)
+        (roof_side
+          (constant)
+          (number))
+        (dormer
+          (constant)
+          (number)
+          (number)
+          (number)
+          (number)
+          (number))
+        (identifier))
+      (roof
+        (number)
+        (number)))))
+
+================================================================================
+Outdoor steps
+================================================================================
+
+plan "P" {
+  outdoor id=t deck at (0,0) size 3000x2000 steps down bottom risers 3 going 300 drop 450 label "Deck"
+  outdoor patio at (0,0) steps up left risers 2 going 280 size 2000x2000
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (outdoor
+        (identifier)
+        (identifier)
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension))
+        (steps
+          (constant)
+          (constant)
+          (number)
+          (number)
+          (number))
+        (string
+          (string_content)))
+      (outdoor
+        (identifier)
+        (point
+          (number)
+          (number))
+        (steps
+          (constant)
+          (constant)
+          (number)
+          (number))
+        (dimensions
+          (dimension))))))

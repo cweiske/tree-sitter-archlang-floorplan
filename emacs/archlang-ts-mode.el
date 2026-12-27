@@ -83,7 +83,8 @@
     "rotate" "facing" "mirror" "clear" "diameter" "dir" "flight" "landing"
     "winders" "overhang" "ridge" "rise" "edges" "pitch" "eaves" "ceiling"
     "slope" "flat" "length" "rail" "slab" "look" "except" "equal" "min"
-    "stacked" "levels" "fixed")
+    "stacked" "levels" "fixed" "load_bearing" "faces" "lift" "risers" "turn"
+    "dormer" "steps" "going" "drop" "setback" "coverage" "far" "max")
   "Words that lead a clause or setting.")
 
 (defconst archlang-ts-mode--operators
@@ -159,6 +160,7 @@
      (opening "wall" @font-lock-builtin-face)
      (furniture "wall" @font-lock-builtin-face)
      (roof "wall" @font-lock-builtin-face)
+    (roof "verge" @font-lock-builtin-face)
      (roof_window "roof" @font-lock-builtin-face)
      (furniture "in" @font-lock-builtin-face)
      (datum_setting "level" @font-lock-builtin-face))

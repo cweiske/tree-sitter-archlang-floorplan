@@ -300,3 +300,42 @@ plan "P" {
         (strip_room
           (dimensions
             (dimension)))))))
+
+================================================================================
+Site checks
+================================================================================
+
+plan "P" {
+  keep site setback front 6000 side 1500 rear 3000 advisory
+  keep site coverage max 40%
+  keep site coverage max (LIMIT * 100)%
+  keep site far max 0.6
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (keep
+        (setback
+          (constant)
+          (number))
+        (setback
+          (constant)
+          (number))
+        (setback
+          (constant)
+          (number))
+        (constant))
+      (keep
+        (number))
+      (keep
+        (parenthesized_expression
+          (binary_expression
+            (identifier)
+            (number))))
+      (keep
+        (number)))))

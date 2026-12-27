@@ -320,3 +320,28 @@ plan "P" {
               (string_content)))))
       (show_route
         (identifier)))))
+
+================================================================================
+Clear room dims and fixture schedule
+================================================================================
+
+plan "P" {
+  dims auto rooms clear
+  dims auto rooms
+  schedule fixtures
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (dims_setting
+        (constant)
+        (constant))
+      (dims_setting
+        (constant))
+      (schedule_setting
+        (constant)))))

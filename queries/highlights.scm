@@ -226,7 +226,23 @@
   "stacked"
   "levels"
   "fixed"
+  "load_bearing"
+  "faces"
+  "lift"
+  "risers"
+  "turn"
+  "dormer"
+  "steps"
+  "going"
+  "drop"
+  "setback"
+  "coverage"
+  "far"
+  "max"
 ] @attribute
+
+(roof
+  "verge" @attribute)
 
 (door
   "wall" @attribute)
