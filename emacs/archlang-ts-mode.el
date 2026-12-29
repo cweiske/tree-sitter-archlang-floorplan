@@ -61,8 +61,8 @@
 
 (defconst archlang-ts-mode--keywords
   '("plan" "component" "let" "theme" "title" "style" "set" "strip" "zone"
-    "place" "axes" "schedule" "legend" "site" "notes" "keep" "show" "sheet"
-    "as" "import" "for" "while" "if" "else")
+    "place" "axes" "schedule" "legend" "site" "notes" "keep" "expect" "show"
+    "sheet" "as" "import" "for" "while" "if" "else")
   "Statement keywords of ArchLang.")
 
 (defconst archlang-ts-mode--elements
@@ -84,7 +84,8 @@
     "winders" "overhang" "ridge" "rise" "edges" "pitch" "eaves" "ceiling"
     "slope" "flat" "length" "rail" "slab" "look" "except" "equal" "min"
     "stacked" "levels" "fixed" "load_bearing" "faces" "lift" "risers" "turn"
-    "dormer" "steps" "going" "drop" "setback" "coverage" "far" "max")
+    "dormer" "steps" "going" "drop" "setback" "coverage" "far" "max" "fill"
+    "reason")
   "Words that lead a clause or setting.")
 
 (defconst archlang-ts-mode--operators
@@ -150,7 +151,8 @@
    '([(constant) (use) (opening_kind) (anchor) (roof_edge) (rail_edge)
       (boolean)]
      @font-lock-constant-face
-     (floor hatch: (identifier) @font-lock-constant-face))
+     (floor hatch: (identifier) @font-lock-constant-face)
+     (expect code: (identifier) @font-lock-constant-face))
 
    :language 'archlang
    :feature 'clause

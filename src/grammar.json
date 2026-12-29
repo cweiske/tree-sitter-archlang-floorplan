@@ -193,6 +193,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "expect"
+        },
+        {
+          "type": "SYMBOL",
           "name": "place"
         },
         {
@@ -1988,11 +1992,65 @@
           ]
         },
         {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "fill"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "fill",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
           "type": "FIELD",
           "name": "body",
           "content": {
             "type": "SYMBOL",
             "name": "block"
+          }
+        }
+      ]
+    },
+    "expect": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "expect"
+        },
+        {
+          "type": "FIELD",
+          "name": "code",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "reason"
+        },
+        {
+          "type": "FIELD",
+          "name": "reason",
+          "content": {
+            "type": "SYMBOL",
+            "name": "string"
           }
         }
       ]
@@ -5597,12 +5655,25 @@
                           "value": "wall"
                         },
                         {
-                          "type": "FIELD",
-                          "name": "wall",
-                          "content": {
-                            "type": "SYMBOL",
-                            "name": "_reference"
-                          }
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "FIELD",
+                              "name": "wall",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_reference"
+                              }
+                            },
+                            {
+                              "type": "FIELD",
+                              "name": "walls",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "wall_list"
+                              }
+                            }
+                          ]
                         }
                       ]
                     },
@@ -5834,6 +5905,52 @@
               }
             ]
           }
+        }
+      ]
+    },
+    "wall_list": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "wall",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_reference"
+              }
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": ","
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "wall",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_reference"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": ")"
         }
       ]
     },

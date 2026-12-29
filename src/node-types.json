@@ -106,6 +106,10 @@
         "named": true
       },
       {
+        "type": "expect",
+        "named": true
+      },
+      {
         "type": "fence",
         "named": true
       },
@@ -1364,6 +1368,32 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "expect",
+    "named": true,
+    "fields": {
+      "code": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "reason": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "string",
             "named": true
           }
         ]
@@ -3085,6 +3115,16 @@
             "named": true
           }
         ]
+      },
+      "walls": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "wall_list",
+            "named": true
+          }
+        ]
       }
     }
   },
@@ -4612,6 +4652,26 @@
     }
   },
   {
+    "type": "wall_list",
+    "named": true,
+    "fields": {
+      "wall": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "reference",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "walls_from_rooms",
     "named": true,
     "fields": {
@@ -4897,6 +4957,16 @@
         "types": [
           {
             "type": "block",
+            "named": true
+          }
+        ]
+      },
+      "fill": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "string",
             "named": true
           }
         ]
@@ -5281,6 +5351,10 @@
     "named": false
   },
   {
+    "type": "expect",
+    "named": false
+  },
+  {
     "type": "exterior",
     "named": false
   },
@@ -5302,6 +5376,10 @@
   },
   {
     "type": "fence",
+    "named": false
+  },
+  {
+    "type": "fill",
     "named": false
   },
   {
@@ -5598,6 +5676,10 @@
   },
   {
     "type": "rail",
+    "named": false
+  },
+  {
+    "type": "reason",
     "named": false
   },
   {

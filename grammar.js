@@ -184,6 +184,7 @@ module.exports = grammar({
       $.while,
       $.set,
       $.keep,
+      $.expect,
       $.place,
       $.component_call,
       $.assignment,
@@ -470,12 +471,22 @@ module.exports = grammar({
       field('look', $.identifier),
     ),
 
-    // zone west "West wing" { ... }
+    // zone west "West wing" [fill "#b9d9fa"] { ... }
     zone: $ => seq(
       'zone',
       field('name', $.identifier),
       optional(field('label', $.string)),
+      optional(seq('fill', field('fill', $.string))),
       field('body', $.block),
+    ),
+
+    // expect W_ROOM_TOO_SMALL reason "Meter cupboard"
+    // marks one matching lint warning on the element that follows
+    expect: $ => seq(
+      'expect',
+      field('code', $.identifier),
+      'reason',
+      field('reason', $.string),
     ),
 
     // let W = 4000
@@ -951,7 +962,7 @@ module.exports = grammar({
       seq('width', field('width', $._expression)),
     ),
 
-    // roof overhang 400 [verge 300] [wall <id>] | roof polygon (x,y) ...
+    // roof overhang 400 [verge 300] [wall <id> | wall (<id>, ...)] | roof polygon (x,y) ...
     //   [ridge x | rise up | edges eave verge ...] [pitch 30 ...]
     //   [up pitch 45 ...] [dormer up 1000 3000 eaves 4000 pitch 25] [status new]
     roof: $ => seq(
@@ -961,7 +972,10 @@ module.exports = grammar({
           'overhang',
           field('overhang', $._expression),
           optional(seq('verge', field('verge', $._expression))),
-          optional(seq('wall', field('wall', $._reference))),
+          optional(seq('wall', choice(
+            field('wall', $._reference),
+            field('walls', $.wall_list),
+          ))),
         ),
         seq('polygon', field('polygon', $.points)),
       ),
@@ -979,6 +993,9 @@ module.exports = grammar({
         $._status_clause,
       )),
     ),
+
+    // (wn, we, ws, ww): exterior walls a roof follows, in order round a ring
+    wall_list: $ => seq('(', commaSep1(field('wall', $._reference)), ')'),
 
     // up pitch 45 eaves 2400 ceiling 2200: one side of a ridge roof
     roof_side: $ => prec.right(seq(

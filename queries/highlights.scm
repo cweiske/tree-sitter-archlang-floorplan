@@ -52,6 +52,7 @@
   "site"
   "notes"
   "keep"
+  "expect"
   "show"
   "sheet"
   "as"
@@ -239,7 +240,12 @@
   "coverage"
   "far"
   "max"
+  "fill"
+  "reason"
 ] @attribute
+
+(expect
+  code: (identifier) @constant)
 
 (roof
   "verge" @attribute)

@@ -339,3 +339,77 @@ plan "P" {
             (number))))
       (keep
         (number)))))
+
+================================================================================
+Expected warnings
+================================================================================
+
+plan "P" {
+  expect W_ROOM_TOO_SMALL reason "Meter cupboard"
+  room id=store at (0,0) size 1500x2000
+  level 1 {
+    expect W_OPENING_AT_JUNCTION reason "Frame fixed into the wall"
+    door id=haustuer on w_aussenflur at 500 width 1000
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (expect
+        (identifier)
+        (string
+          (string_content)))
+      (room
+        (identifier)
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension)))
+      (level
+        (number)
+        (block
+          (expect
+            (identifier)
+            (string
+              (string_content)))
+          (door
+            (identifier)
+            (identifier)
+            (attachment
+              (number))
+            (number)))))))
+
+================================================================================
+Zone fill
+================================================================================
+
+plan "P" {
+  zone unit8 "Unit 8" fill "#b9d9fa" { }
+  zone yard fill "#ccc" { }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (zone
+        (identifier)
+        (string
+          (string_content))
+        (string
+          (string_content))
+        (block))
+      (zone
+        (identifier)
+        (string
+          (string_content))
+        (block)))))

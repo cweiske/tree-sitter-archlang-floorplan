@@ -82,4 +82,10 @@ plan "Studio" {
 #          ^ boolean
   notes "a \"b\""
 #          ^ string.escape
+  expect W_ROOM_TOO_SMALL reason "Store"
+# ^ keyword
+#        ^ constant
+#                         ^ attribute
+  zone z fill "#ccc" { }
+#        ^ attribute
 }

@@ -713,3 +713,36 @@ plan "P" {
           (number))
         (dimensions
           (dimension))))))
+
+================================================================================
+Roof over several walls
+================================================================================
+
+plan "P" {
+  roof overhang 400 wall (wn,we,ws,ww) rise up pitch 37
+  roof overhang 300 verge 200 wall (ring) ridge y pitch 40
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (roof
+        (number)
+        (wall_list
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier))
+        (constant)
+        (number))
+      (roof
+        (number)
+        (number)
+        (wall_list
+          (identifier))
+        (constant)
+        (number)))))
