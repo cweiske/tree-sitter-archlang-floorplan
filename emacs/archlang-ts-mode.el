@@ -400,7 +400,7 @@ relative to the directory of the file."
              :buffer output
              :stderr stderr
              :command `(,archlang-ts-mode-executable
-                        "validate" "-" "--json" "--quiet"
+                        "validate" "-" "--json" "--quiet" "--hide-expected"
                         ,@archlang-ts-mode-validate-arguments)
              :sentinel
              (lambda (proc _event)
@@ -461,7 +461,7 @@ checked too.  Extra arguments are taken from
 `archlang-ts-mode-validate-arguments'.
 
 See URL `https://github.com/ChanMeng666/archlang'."
-    :command '("archlang" "validate" "-" "--json" "--quiet"
+    :command '("archlang" "validate" "-" "--json" "--quiet" "--hide-expected"
                (eval archlang-ts-mode-validate-arguments))
     :standard-input t
     :error-parser #'archlang-ts-mode--flycheck-parse

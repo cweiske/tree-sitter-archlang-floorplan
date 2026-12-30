@@ -64,6 +64,9 @@ The program name is in ``flycheck-archlang-executable`` for flycheck
 and in ``archlang-ts-mode-executable`` for flymake.
 Extra arguments like ``--strict`` go into
 ``archlang-ts-mode-validate-arguments``.
+Warnings marked as expected in the plan
+(``expect W_OPENING_AT_JUNCTION reason "Existing"``) are not shown;
+this needs ArchLang 1.84.0 or later.
 
 
 Live preview
