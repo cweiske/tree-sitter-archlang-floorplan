@@ -3042,6 +3042,45 @@
               "members": [
                 {
                   "type": "STRING",
+                  "value": "face"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "face",
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "left"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": "right"
+                        }
+                      ]
+                    },
+                    "named": true,
+                    "value": "constant"
+                  }
+                },
+                {
+                  "type": "FIELD",
+                  "name": "body",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "path"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
                   "value": "between"
                 },
                 {

@@ -525,6 +525,47 @@ plan "P" {
         (identifier)))))
 
 ================================================================================
+Walls by a measured face
+================================================================================
+
+plan "P" {
+  wall exterior thickness 300 face left { (0,0) (5000,0) }
+  wall exterior thickness 300 retaining right status existing load_bearing face right { (0,0) (0,3000) }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (wall
+        (identifier)
+        (number)
+        (constant)
+        (path
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))))
+      (wall
+        (identifier)
+        (number)
+        (constant)
+        (identifier)
+        (constant)
+        (path
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number)))))))
+
+================================================================================
 Rooms by clear size
 ================================================================================
 

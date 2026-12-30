@@ -4553,6 +4553,16 @@
           }
         ]
       },
+      "face": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "constant",
+            "named": true
+          }
+        ]
+      },
       "height": {
         "multiple": true,
         "required": false,
@@ -5359,6 +5369,10 @@
     "named": false
   },
   {
+    "type": "face",
+    "named": false
+  },
+  {
     "type": "faces",
     "named": false
   },
@@ -5596,11 +5610,11 @@
   },
   {
     "type": "number",
-    "named": true
+    "named": false
   },
   {
     "type": "number",
-    "named": false
+    "named": true
   },
   {
     "type": "office",

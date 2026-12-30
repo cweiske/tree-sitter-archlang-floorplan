@@ -85,7 +85,7 @@
     "slope" "flat" "length" "rail" "slab" "look" "except" "equal" "min"
     "stacked" "levels" "fixed" "load_bearing" "faces" "lift" "risers" "turn"
     "dormer" "steps" "going" "drop" "setback" "coverage" "far" "max" "fill"
-    "reason")
+    "reason" "face")
   "Words that lead a clause or setting.")
 
 (defconst archlang-ts-mode--operators

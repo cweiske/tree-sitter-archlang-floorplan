@@ -71,6 +71,9 @@ plan "Studio" {
 #                                                          ^ attribute
   wall exterior thickness 200 load_bearing { (0,0) (1,0) }
 #                             ^ attribute
+  wall exterior thickness 200 face left { (0,0) (1,0) }
+#                             ^ attribute
+#                                  ^ constant.builtin
   outdoor deck at (0,0) size 1x1 steps down bottom risers 3 going 300
 #                                ^ attribute
 #                                      ^ constant.builtin

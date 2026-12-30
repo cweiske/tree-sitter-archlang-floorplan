@@ -620,7 +620,7 @@ module.exports = grammar({
 
     // wall [id=..] exterior thickness 200 [material brick] [height 3000]
     //   [status new] [retaining left] [load_bearing] { (0,0) (100,0) [close] }
-    //   | between a and b | around [a b]
+    //   | face left { (0,0) (100,0) } | between a and b | around [a b]
     wall: $ => seq(
       'wall',
       optional($._id),
@@ -637,6 +637,7 @@ module.exports = grammar({
       )),
       choice(
         field('body', $.path),
+        seq('face', field('face', constant($, 'left', 'right')), field('body', $.path)),
         seq('between', field('between', $._reference), 'and', field('and', $._reference)),
         seq('around', '[', repeat1(field('around', $._reference)), ']'),
       ),

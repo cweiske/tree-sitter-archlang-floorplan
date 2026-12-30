@@ -154,6 +154,7 @@
   "material"
   "angle"
   "retaining"
+  "face"
   "status"
   "close"
   "arc"
