@@ -74,17 +74,33 @@ Live preview
 ``tools/archlang-live`` shows a plan in the web browser
 and updates it whenever the file is saved::
 
-    tools/archlang-live --open plan.arch
+    tools/archlang-live plan.arch
     tools/archlang-live --port 8080 plan.arch -- --theme dark
+    ARCHLANG=../archlang/dist/cli.js tools/archlang-live plan.arch
 
-It runs ``archlang watch`` on the plan and serves the drawing on
-http://localhost:8000/.
+Its index page on http://localhost:8000/ links to two views of the plan,
+which can be open at the same time.
+The ArchLang CLI is ``$ARCHLANG``, or ``archlang`` from ``$PATH``.
+
+``/svg/`` shows the drawing of ``archlang watch``.
 A broken plan shows ArchLang's error card until it compiles again,
 and a multi-storey plan shows one drawing per level.
 Options after ``--`` are passed to ``archlang watch``.
-
 ``archlang watch`` only watches the plan itself;
 saving an imported file does not update the drawing.
+
+``/playground/`` shows the plan in the ArchLang playground,
+with its 3D view, facts and checks.
+On every save, the page sends the plan to the playground,
+which draws it again and keeps its zoom, storey and view.
+The playground must run locally (``npm run playground:dev``
+in the ArchLang repository, on http://localhost:5173/,
+or the address in ``--playground-url``)
+and accept the plan in ``archlang-source`` messages,
+which the released playground does not do yet.
+The playground only knows its own example libraries,
+so a plan that imports local files does not compile there.
+Changes made in the playground are lost on the next save of the file.
 
 
 Tests
