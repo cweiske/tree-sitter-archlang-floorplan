@@ -135,6 +135,7 @@ module.exports = grammar({
     [$.roof_window],
     [$.keep],
     [$.dims_setting],
+    [$.seating],
   ],
 
   rules: {
@@ -671,11 +672,13 @@ module.exports = grammar({
 
     // room [id=..] at (x,y) size WxH [label ".."] [uses living] [floor tile]
     // room [id=..] at (x,y) clear WxD [faces left partition]
+    // room [id=..] from walls at (x,y) [label ".."] [uses living]
     room: $ => seq(
       'room',
       optional($._id),
       choice(
         seq('at', field('position', $.point)),
+        seq('from', 'walls', 'at', field('seed', $.point)),
         seq(
           field('relation', choice('right-of', 'left-of', 'below', 'above')),
           field('of', $._reference),
@@ -797,6 +800,7 @@ module.exports = grammar({
     ),
 
     // center | axis 3 | corner r.right | 50% | 800 [from start]
+    //   | 600 from [face] end to jamb | 400 from sky.start to jamb
     attachment: $ => choice(
       constant($, 'center'),
       seq('axis', field('axis', $._axis_label)),
@@ -804,7 +808,12 @@ module.exports = grammar({
       prec(PREC.percent, seq(field('value', $._expression), '%')),
       seq(
         field('value', $._expression),
-        optional(seq('from', field('from', $._reference))),
+        optional(seq(
+          'from',
+          optional(field('face', constant($, 'face'))),
+          field('from', $._reference),
+          optional(seq('to', field('to', constant($, 'jamb')))),
+        )),
       ),
     ),
 
@@ -846,7 +855,10 @@ module.exports = grammar({
 
     // furniture [id=..] bed (at (x,y) | against wall <id> | against r.left
     //   | in <room> (centered | anchor top-left [flush] [inset 300]))
-    //   [size WxH] [label ".."] [rotate 90 | facing <id>] [mirror] [clear front 600]
+    //   [size WxH] [label ".."] [rotate 90 | facing <id>] [mirror]
+    //   [clear front 600 [allow chair [within 300]]] [clear corners [allow chair]]
+    //   [seating bottom stools 3 overhang 300 [clear behind 900]]
+    // furniture [id=..] island polygon (x,y) (x,y) (x,y) [label ".."] [seating ..] [in <room>]
     furniture: $ => seq(
       'furniture',
       optional($._id),
@@ -877,9 +889,39 @@ module.exports = grammar({
       'mirror',
       seq(
         'clear',
-        field('clear_side', constant($, 'front', 'sides')),
-        field('clear', $._expression),
+        choice(
+          seq(
+            field('clear_side', constant($, 'front', 'sides', 'left', 'right')),
+            field('clear', $._expression),
+          ),
+          field('clear_side', constant($, 'corners')),
+        ),
+        repeat(field('allow', $.allow)),
       ),
+      seq('polygon', field('polygon', $.points)),
+      field('seating', $.seating),
+    ),
+
+    // allow chair [within 300]
+    allow: $ => seq(
+      'allow',
+      field('kind', $.identifier),
+      optional(seq('within', field('within', $._expression))),
+    ),
+
+    // seating (top|right|bottom|left|edge from (x,y) to (x,y))
+    //   stools 3 overhang 300 [clear behind 900]
+    seating: $ => seq(
+      'seating',
+      choice(
+        field('side', constant($, 'top', 'right', 'bottom', 'left')),
+        seq('edge', 'from', field('from', $.point), 'to', field('to', $.point)),
+      ),
+      'stools',
+      field('stools', $._expression),
+      'overhang',
+      field('overhang', $._expression),
+      optional(seq('clear', 'behind', field('behind', $._expression))),
     ),
 
     anchor: _ => keywords(ANCHORS),
@@ -1188,7 +1230,7 @@ module.exports = grammar({
 
     // living.bottom, west.perimeter, axis.3
     reference: $ => seq(
-      field('object', choice($.identifier, alias('axis', $.identifier))),
+      field('object', choice($.identifier, alias('axis', $.identifier), alias('face', $.identifier))),
       repeat1(seq(
         token.immediate('.'),
         field('property', alias(token.immediate(/[A-Za-z_][A-Za-z0-9_]*|[0-9]+/), $.property)),

@@ -27,7 +27,7 @@ Format
 - ``grammars/archlang.gbnf``: a GBNF grammar for constrained decoding
 - ``src/lexer.ts`` and ``src/parser.ts``: the reference lexer and parser
 
-The parser follows ArchLang 1.84.0.
+The parser follows ArchLang 1.92.0.
 
 Like ArchLang's GBNF grammar, this parser accepts a superset of the
 language:

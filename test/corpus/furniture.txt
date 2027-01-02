@@ -99,3 +99,124 @@ plan "P" {
       (furniture
         (identifier)
         (identifier)))))
+
+================================================================================
+Furniture clearances with allowed pieces
+================================================================================
+
+plan "P" {
+  furniture table at (0,0) size 1800x900 clear front 600 allow chair within 300 allow stool clear left 300
+  furniture desk at (0,0) size 1600x800 clear corners allow chair
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (furniture
+        (identifier)
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension))
+        (constant)
+        (number)
+        (allow
+          (identifier)
+          (number))
+        (allow
+          (identifier))
+        (constant)
+        (number))
+      (furniture
+        (identifier)
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension))
+        (constant)
+        (allow
+          (identifier))))))
+
+================================================================================
+Island seating
+================================================================================
+
+plan "P" {
+  furniture island at (0,0) size 2400x900 seating bottom stools 3 overhang 300 clear behind 900 clear front 1000
+  furniture seating at (0,0) size 2400x600
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (furniture
+        (identifier)
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension))
+        (seating
+          (constant)
+          (number)
+          (number)
+          (number))
+        (constant)
+        (number))
+      (furniture
+        (identifier)
+        (point
+          (number)
+          (number))
+        (dimensions
+          (dimension))))))
+
+================================================================================
+Furniture polygons
+================================================================================
+
+plan "P" {
+  furniture island polygon (0,0) (3000,0) (3000,900) label "Island" seating edge from (0,900) to (3000,900) stools 4 overhang 250 in kitchen
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (furniture
+        (identifier)
+        (points
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number)))
+        (string
+          (string_content))
+        (seating
+          (point
+            (number)
+            (number))
+          (point
+            (number)
+            (number))
+          (number)
+          (number))
+        (identifier)))))

@@ -306,6 +306,32 @@
     }
   },
   {
+    "type": "allow",
+    "named": true,
+    "fields": {
+      "kind": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "within": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "anchor",
     "named": true,
     "fields": {}
@@ -434,6 +460,16 @@
           }
         ]
       },
+      "face": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "constant",
+            "named": true
+          }
+        ]
+      },
       "from": {
         "multiple": false,
         "required": false,
@@ -444,6 +480,16 @@
           },
           {
             "type": "reference",
+            "named": true
+          }
+        ]
+      },
+      "to": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "constant",
             "named": true
           }
         ]
@@ -1612,6 +1658,16 @@
           }
         ]
       },
+      "allow": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "allow",
+            "named": true
+          }
+        ]
+      },
       "anchor": {
         "multiple": true,
         "required": false,
@@ -1706,6 +1762,16 @@
           }
         ]
       },
+      "polygon": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "points",
+            "named": true
+          }
+        ]
+      },
       "position": {
         "multiple": true,
         "required": false,
@@ -1736,6 +1802,16 @@
         "types": [
           {
             "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "seating": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "seating",
             "named": true
           }
         ]
@@ -3409,6 +3485,16 @@
           }
         ]
       },
+      "seed": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "point",
+            "named": true
+          }
+        ]
+      },
       "size": {
         "multiple": true,
         "required": false,
@@ -3513,6 +3599,72 @@
         "types": [
           {
             "type": "constant",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "seating",
+    "named": true,
+    "fields": {
+      "behind": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "from": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "point",
+            "named": true
+          }
+        ]
+      },
+      "overhang": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "side": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "constant",
+            "named": true
+          }
+        ]
+      },
+      "stools": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      },
+      "to": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "point",
             "named": true
           }
         ]
@@ -5124,6 +5276,10 @@
     "named": false
   },
   {
+    "type": "allow",
+    "named": false
+  },
+  {
     "type": "along",
     "named": false
   },
@@ -5177,6 +5333,10 @@
   },
   {
     "type": "bedroom",
+    "named": false
+  },
+  {
+    "type": "behind",
     "named": false
   },
   {
@@ -5326,6 +5486,10 @@
   },
   {
     "type": "eaves",
+    "named": false
+  },
+  {
+    "type": "edge",
     "named": false
   },
   {
@@ -5610,11 +5774,11 @@
   },
   {
     "type": "number",
-    "named": false
+    "named": true
   },
   {
     "type": "number",
-    "named": true
+    "named": false
   },
   {
     "type": "office",
@@ -5757,6 +5921,10 @@
     "named": false
   },
   {
+    "type": "seating",
+    "named": false
+  },
+  {
     "type": "section",
     "named": false
   },
@@ -5829,6 +5997,10 @@
     "named": false
   },
   {
+    "type": "stools",
+    "named": false
+  },
+  {
     "type": "storage",
     "named": false
   },
@@ -5878,6 +6050,10 @@
   },
   {
     "type": "title",
+    "named": false
+  },
+  {
+    "type": "to",
     "named": false
   },
   {
@@ -5950,6 +6126,10 @@
   },
   {
     "type": "window",
+    "named": false
+  },
+  {
+    "type": "within",
     "named": false
   },
   {

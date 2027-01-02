@@ -270,3 +270,58 @@ plan "P" {
           (point
             (number)
             (number)))))))
+
+================================================================================
+Openings measured to the jamb
+================================================================================
+
+plan "P" {
+  door on p at 900 from face start to jamb width 900
+  door on w at 300 from d.end to jamb width 900
+  door between a and b at 800 from face a.top to jamb width 900
+  window on w at 600 from face.top width 1200
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (plan
+    (string
+      (string_content))
+    (block
+      (door
+        (identifier)
+        (attachment
+          (number)
+          (constant)
+          (identifier)
+          (constant))
+        (number))
+      (door
+        (identifier)
+        (attachment
+          (number)
+          (reference
+            (identifier)
+            (property))
+          (constant))
+        (number))
+      (door
+        (identifier)
+        (identifier)
+        (attachment
+          (number)
+          (constant)
+          (reference
+            (identifier)
+            (property))
+          (constant))
+        (number))
+      (window
+        (identifier)
+        (attachment
+          (number)
+          (reference
+            (identifier)
+            (property)))
+        (number)))))

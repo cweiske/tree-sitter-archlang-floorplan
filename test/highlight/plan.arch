@@ -78,6 +78,21 @@ plan "Studio" {
 #                                ^ attribute
 #                                      ^ constant.builtin
 #                                                  ^ attribute
+  door on living.left at 600 from face start to jamb width 900
+#                            ^ attribute
+#                                 ^ constant.builtin
+#                                            ^ attribute
+#                                               ^ constant.builtin
+  furniture island at (0,0) size 1x1 seating left stools 2 overhang 300 clear corners allow chair within 100
+#                                    ^ attribute
+#                                            ^ constant.builtin
+#                                                 ^ attribute
+#                                                                             ^ constant.builtin
+#                                                                                     ^ attribute
+#                                                                                                 ^ attribute
+  room from walls at (1,1)
+#      ^ attribute
+#           ^ attribute
   import "lib/doors.arch": single
 # ^ keyword.import
 #                          ^ function

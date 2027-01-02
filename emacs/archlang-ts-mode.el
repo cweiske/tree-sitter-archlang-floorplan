@@ -85,7 +85,7 @@
     "slope" "flat" "length" "rail" "slab" "look" "except" "equal" "min"
     "stacked" "levels" "fixed" "load_bearing" "faces" "lift" "risers" "turn"
     "dormer" "steps" "going" "drop" "setback" "coverage" "far" "max" "fill"
-    "reason" "face")
+    "reason" "face" "to" "allow" "within" "seating" "edge" "stools" "behind")
   "Words that lead a clause or setting.")
 
 (defconst archlang-ts-mode--operators
@@ -113,6 +113,7 @@
    `((wall "wall" @font-lock-keyword-face)
      (roof "roof" @font-lock-keyword-face)
      (room "room" @font-lock-keyword-face)
+     (room ["from" "walls"] @font-lock-builtin-face)
      (strip_room "room" @font-lock-keyword-face)
      (route "route" @font-lock-keyword-face)
      (show_route "route" @font-lock-keyword-face)
@@ -165,6 +166,7 @@
     (roof "verge" @font-lock-builtin-face)
      (roof_window "roof" @font-lock-builtin-face)
      (furniture "in" @font-lock-builtin-face)
+     (attachment "from" @font-lock-builtin-face)
      (datum_setting "level" @font-lock-builtin-face))
 
    :language 'archlang

@@ -3351,6 +3351,31 @@
               "type": "SEQ",
               "members": [
                 {
+                  "type": "STRING",
+                  "value": "from"
+                },
+                {
+                  "type": "STRING",
+                  "value": "walls"
+                },
+                {
+                  "type": "STRING",
+                  "value": "at"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "seed",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "point"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
                   "type": "FIELD",
                   "name": "relation",
                   "content": {
@@ -4351,12 +4376,63 @@
                       "value": "from"
                     },
                     {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "FIELD",
+                          "name": "face",
+                          "content": {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "STRING",
+                              "value": "face"
+                            },
+                            "named": true,
+                            "value": "constant"
+                          }
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
+                    },
+                    {
                       "type": "FIELD",
                       "name": "from",
                       "content": {
                         "type": "SYMBOL",
                         "name": "_reference"
                       }
+                    },
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "to"
+                            },
+                            {
+                              "type": "FIELD",
+                              "name": "to",
+                              "content": {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "STRING",
+                                  "value": "jamb"
+                                },
+                                "named": true,
+                                "value": "constant"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "BLANK"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -4998,8 +5074,161 @@
               "value": "clear"
             },
             {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "clear_side",
+                      "content": {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "front"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "sides"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "left"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "right"
+                            }
+                          ]
+                        },
+                        "named": true,
+                        "value": "constant"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "clear",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_expression"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "FIELD",
+                  "name": "clear_side",
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "STRING",
+                      "value": "corners"
+                    },
+                    "named": true,
+                    "value": "constant"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "FIELD",
+                "name": "allow",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "allow"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "polygon"
+            },
+            {
               "type": "FIELD",
-              "name": "clear_side",
+              "name": "polygon",
+              "content": {
+                "type": "SYMBOL",
+                "name": "points"
+              }
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "seating",
+          "content": {
+            "type": "SYMBOL",
+            "name": "seating"
+          }
+        }
+      ]
+    },
+    "allow": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "allow"
+        },
+        {
+          "type": "FIELD",
+          "name": "kind",
+          "content": {
+            "type": "SYMBOL",
+            "name": "identifier"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "within"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "within",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_expression"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
+    "seating": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "seating"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "side",
               "content": {
                 "type": "ALIAS",
                 "content": {
@@ -5007,11 +5236,19 @@
                   "members": [
                     {
                       "type": "STRING",
-                      "value": "front"
+                      "value": "top"
                     },
                     {
                       "type": "STRING",
-                      "value": "sides"
+                      "value": "right"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "bottom"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "left"
                     }
                   ]
                 },
@@ -5020,12 +5257,90 @@
               }
             },
             {
-              "type": "FIELD",
-              "name": "clear",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_expression"
-              }
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "edge"
+                },
+                {
+                  "type": "STRING",
+                  "value": "from"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "from",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "point"
+                  }
+                },
+                {
+                  "type": "STRING",
+                  "value": "to"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "to",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "point"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "STRING",
+          "value": "stools"
+        },
+        {
+          "type": "FIELD",
+          "name": "stools",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_expression"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "overhang"
+        },
+        {
+          "type": "FIELD",
+          "name": "overhang",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_expression"
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "clear"
+                },
+                {
+                  "type": "STRING",
+                  "value": "behind"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "behind",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_expression"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
             }
           ]
         }
@@ -7159,6 +7474,15 @@
                 },
                 "named": true,
                 "value": "identifier"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "STRING",
+                  "value": "face"
+                },
+                "named": true,
+                "value": "identifier"
               }
             ]
           }
@@ -7890,6 +8214,9 @@
     ],
     [
       "dims_setting"
+    ],
+    [
+      "seating"
     ]
   ],
   "precedences": [],

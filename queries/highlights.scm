@@ -122,6 +122,15 @@
 (route
   "route" @type.builtin)
 
+(room
+  [
+    "from"
+    "walls"
+  ] @attribute)
+
+(attachment
+  "from" @attribute)
+
 ; Clause words: settings, attributes and positions
 
 [
@@ -155,6 +164,13 @@
   "angle"
   "retaining"
   "face"
+  "to"
+  "allow"
+  "within"
+  "seating"
+  "edge"
+  "stools"
+  "behind"
   "status"
   "close"
   "arc"
